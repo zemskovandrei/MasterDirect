@@ -24,7 +24,7 @@
 
 ## Как устроено
 
-- Webhook: `https://masterdirect-bot.<поддомен>.workers.dev/telegram/webhook` с секретным заголовком.
+- Адрес: `https://masterdirect-bot.zemskovandrei205.workers.dev` (webhook — `/telegram/webhook`) с секретным заголовком.
 - Диалоги, язык, подписки и фото в процессе — в базе Cloudflare D1 `masterdirect-bot`: не теряются при перезапусках, альбомы фото принимаются целиком, повторные доставки от Telegram отбрасываются.
 - Заказы, мастера, отзывы и файлы — в Supabase, как раньше (таблицы `order`, `order_files`, `specialist`, `portfolio_works`, `work_videos`, `site_reviews`; бакеты `orders-files`, `portfolio`).
 - Тот же воркер обслуживает удаление с сайта: `DELETE /api/orders/:id`, `DELETE /api/portfolio-works/:id`.
@@ -39,7 +39,6 @@
 | Имя | Где взять |
 |-----|-----------|
 | `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create Token → шаблон «Edit Cloudflare Workers» + право **D1: Edit** |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare → Workers & Pages → справа «Account ID» |
 | `TELEGRAM_BOT_TOKEN` | @BotFather → /mybots → бот → API Token |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API Keys → `service_role` (начинается с `eyJ`) |
 

@@ -1,5 +1,7 @@
 # Railway: API + Telegram-бот
 
+> ⚠️ Устарело: бот и API переехали на Cloudflare Workers — см. TELEGRAM_BOT.md. Railway больше не нужен.
+
 Сайт на GitHub Pages. Бот и API — на Railway.
 
 ## 1. Залить код на GitHub

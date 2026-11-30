@@ -1,0 +1,101 @@
+name: Deploy Telegram bot (Cloudflare)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - '.github/workflows/deploy-bot.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-bot
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - name: Check required secrets
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          missing=""
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID TELEGRAM_BOT_TOKEN SUPABASE_SERVICE_ROLE_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Add these in GitHub → Settings → Secrets and variables → Actions:$missing"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Tests
+        run: npm test
+
+      - name: Deploy worker
+        id: deploy
+        run: |
+          npx wrangler deploy 2>&1 | tee deploy.log
+          url=$(grep -oE 'https://[a-zA-Z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          if [ -z "$url" ]; then
+            echo "::error::No workers.dev URL in deploy output. Open Cloudflare → Workers & Pages once to pick a workers.dev subdomain."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Worker: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload secrets
+        id: secrets
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ADMIN_CHAT_IDS: ${{ vars.ADMIN_CHAT_IDS }}
+        run: |
+          # A fresh webhook secret on every deploy; /setup re-registers the webhook with it.
+          hook_secret=$(openssl rand -hex 24)
+          echo "::add-mask::$hook_secret"
+          echo "hook_secret=$hook_secret" >> "$GITHUB_OUTPUT"
+          HOOK="$hook_secret" node -e '
+            const out = {
+              TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN.trim(),
+              SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY.trim(),
+              TELEGRAM_WEBHOOK_SECRET: process.env.HOOK,
+            };
+            if ((process.env.ADMIN_CHAT_IDS || "").trim()) out.ADMIN_CHAT_IDS = process.env.ADMIN_CHAT_IDS.trim();
+            require("fs").writeFileSync("secrets.json", JSON.stringify(out));
+          '
+          npx wrangler secret bulk secrets.json
+          rm -f secrets.json
+
+      - name: Connect Telegram webhook
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+          KEY: ${{ steps.secrets.outputs.hook_secret }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o setup.json -w '%{http_code}' "$URL/setup?key=$KEY")
+            if [ "$code" = "200" ]; then
+              node -e 'const r=require("./setup.json"); console.log("Bot @"+r.bot+" → "+r.webhook.url+" (pending: "+r.webhook.pending_update_count+")")' | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "setup attempt $i: HTTP $code $(head -c 300 setup.json)"
+            sleep 10
+          done
+          exit 1

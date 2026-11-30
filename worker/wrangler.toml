@@ -1,0 +1,24 @@
+# Telegram-бот и API MasterDirect на Cloudflare Workers.
+# Деплой: .github/workflows/deploy-bot.yml (при изменениях в worker/ на main).
+name = "masterdirect-bot"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[vars]
+SITE_ORIGIN = "https://masterdirect.ge"
+ALLOWED_ORIGINS = "https://masterdirect.ge,https://www.masterdirect.ge"
+ADMIN_EMAILS = "admin@smartbuild.tech"
+SUPABASE_URL = "https://xixafoznxsupsxotdjqx.supabase.co"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "masterdirect-bot"
+database_id = "c1c84b93-5b30-4f12-915c-de41cf9b6345"
+
+# Каждые 5 минут: уведомления о новых заказах (и с сайта, и из бота) + чистка старых диалогов.
+[triggers]
+crons = ["*/5 * * * *"]
+
+[observability]
+enabled = true

@@ -34,7 +34,7 @@
             <a
               routerLink="/"
               fragment="features"
-              class="nav-link-item"
+              class="nav-link-item nav-link-item--wide-only"
               [class.active]="isNavFeaturesActive()"
               (click)="onNavClick()"
             >
@@ -67,7 +67,7 @@
             </a>
             <a
               routerLink="/reviews"
-              class="nav-link-item"
+              class="nav-link-item nav-link-item--hide-md"
               routerLinkActive="active"
               (click)="onNavClick()"
             >
@@ -77,7 +77,7 @@
             <a
               routerLink="/"
               fragment="catalog"
-              class="nav-link-item"
+              class="nav-link-item nav-link-item--wide-only"
               [class.active]="isNavGalleryActive()"
               (click)="onNavClick()"
             >
@@ -85,7 +85,7 @@
               <span class="nav-link-desc">{{ translation.t('app.nav.worksGalleryDesc') }}</span>
             </a>
             <a
-              class="nav-link-item nav-link-item--telegram"
+              class="nav-link-item nav-link-item--telegram nav-link-item--mobile-only"
               [href]="telegramBotUrl"
               target="_blank"
               rel="noopener noreferrer"
@@ -96,7 +96,7 @@
             </a>
             <a
               routerLink="/cabinet"
-              class="nav-link-item"
+              class="nav-link-item nav-link-item--mobile-only"
               routerLinkActive="active"
               (click)="onNavClick()"
             >

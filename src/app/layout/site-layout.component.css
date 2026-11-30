@@ -1208,3 +1208,61 @@
     transform: translateY(-7px) rotate(-45deg);
   }
 }
+
+/* Desktop header: keep one row without overlaps.
+   Telegram and cabinet already have buttons in .header-actions,
+   anchors to home sections are dropped first on narrower screens. */
+@media (min-width: 901px) {
+  .site-layout .header-menu .nav-link-item--mobile-only {
+    display: none !important;
+  }
+
+  .site-layout .header-menu .nav-links {
+    gap: clamp(0.9rem, 1.4vw, 1.75rem) !important;
+  }
+
+  .site-layout .nav-link-title {
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1640px) {
+  .site-layout .header-menu .nav-link-item--wide-only {
+    display: none !important;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .site-layout .header-container {
+    padding: 0 20px !important;
+  }
+
+  .site-layout .header-menu .nav-links {
+    gap: 0.9rem !important;
+  }
+
+  .site-layout .nav-link-title {
+    font-size: 0.86rem;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .site-layout .header-logo .logo-wordmark {
+    display: none !important;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1020px) {
+  .site-layout .header-menu .nav-link-item--hide-md {
+    display: none !important;
+  }
+}
+
+/* Footer: links in columns on wide screens instead of one long list. */
+@media (min-width: 901px) {
+  .site-layout .footer-links {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: 3rem;
+  }
+}

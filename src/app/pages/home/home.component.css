@@ -1728,3 +1728,9 @@ section.hero-section {
     overflow: visible;
   }
 }
+
+/* Balanced headline wrapping: no single orphan word on the last line. */
+.hero-section__title,
+section h2 {
+  text-wrap: balance;
+}

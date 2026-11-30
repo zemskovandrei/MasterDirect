@@ -2866,13 +2866,13 @@ export class SupabaseService {
       return path;
     }
     const host = window.location.hostname;
-    // Site is on GitHub Pages; API+bot live on Railway.
+    // Site is on GitHub Pages; API+bot live on Cloudflare Workers (worker/).
     if (
       host === 'masterdirect.ge' ||
       host === 'www.masterdirect.ge' ||
       host.endsWith('.github.io')
     ) {
-      return `https://masterdirect-production.up.railway.app${path.startsWith('/') ? path : `/${path}`}`;
+      return `https://masterdirect-bot.zemskovandrei205.workers.dev${path.startsWith('/') ? path : `/${path}`}`;
     }
     return path;
   }

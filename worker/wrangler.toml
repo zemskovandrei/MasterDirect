@@ -2,6 +2,7 @@
 # Деплой: .github/workflows/deploy-bot.yml (при изменениях в worker/ на main).
 name = "masterdirect-bot"
 main = "src/index.ts"
+account_id = "1ed39a7f91c77901e3903d6b50459f74"
 compatibility_date = "2025-09-01"
 workers_dev = true
 

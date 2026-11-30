@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор ремонта MASTERDIRECT</title>
+<meta name="description" content="Калькулятор материалов для ремонта в Грузии: плитка, ламинат и паркет, краска, обои, штукатурка, стяжка. Смета в лари и мастера на MASTERDIRECT.">
+<link rel="canonical" href="https://masterdirect.ge/kalkulyator/">
+<meta property="og:title" content="Калькулятор материалов для ремонта — MASTERDIRECT">
+<meta property="og:description" content="Сколько купить плитки, ламината, краски и смесей. Смета и мастера в Тбилиси и Батуми.">
+<meta property="og:url" content="https://masterdirect.ge/kalkulyator/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0c7489">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday work tool from a trades marketplace: clear, exact, friendly, trustworthy
+   IDEA a master's work card: teal brand plate on top, a clean white work sheet with a scale plan of the room
+   PICTURE the room drawn to scale and filled with the chosen material, redrawn live, with the big result beside it
+   COLOUR MASTERDIRECT teal #0c7489 dominant, deep teal support, warm orange accent for the "find a master" action; night = deep teal-black
+   TYPE Manrope for titles and figures, Inter for text
+   LAYOUT teal hero with brand bar and material chips; white card: inputs left, plan + result right; then estimate card, orange master band, purchase form. Phone: stacked, result first */
+:root{color-scheme:light dark;--bg:light-dark(#eef4f5,#0a1417);--card:light-dark(#ffffff,#112227);--ink:light-dark(#10242b,#e6f1f3);--mute:light-dark(#587077,#93abb1);--brand:#0c7489;--brandHi:light-dark(#0c7489,#3fb6cc);--deep:#08495a;--acc:#f47b20;--line:light-dark(#d5e3e6,#24393f);--panel:light-dark(#f3f8f9,#0d1b1f);--fill:light-dark(#dff0f3,#173a42);--fill2:light-dark(#b9e0e8,#245a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.brand,.tab{font-family:Manrope,Inter,sans-serif}
+.wrap{max-width:1240px;margin:0 auto}
+.pad{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+a{color:var(--brandHi)}
+.top{background:var(--deep);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:20px;letter-spacing:.01em}
+.brand svg{flex:none}
+.toplink{color:#fff;text-decoration:none;font-weight:600;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.toplink:hover{background:#fff;color:var(--deep)}
+.hero{background:var(--brand);color:#fff;padding-top:clamp(22px,3.5vw,40px);padding-bottom:84px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-40px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 70%)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.lede{margin:0 0 20px;max-width:60ch;font-size:17px;opacity:.95}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;position:relative;z-index:1}
+.tab{flex:none;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;border:0;background:rgba(255,255,255,.14);color:#fff;padding:8px 16px 8px 10px;border-radius:12px;cursor:pointer;min-height:48px}
+.tab svg{width:28px;height:28px;flex:none}
+.tab:hover{background:rgba(255,255,255,.24)}
+.tab[aria-selected=true]{background:#fff;color:var(--deep)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(8,73,90,.08),0 12px 32px -12px rgba(8,73,90,.25)}
+.toolwrap{margin-top:-60px;position:relative;z-index:2}
+.tool{display:grid;gap:28px;grid-template-columns:minmax(0,360px) minmax(0,1fr);padding:clamp(18px,2.6vw,32px)}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font:700 18px Manrope,sans-serif;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.in:focus-within{border-color:var(--brandHi);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.in input,.in select,.in textarea{font:16px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 12px;width:100%;min-height:44px}
+.in input:focus,.in select:focus,.in textarea:focus{outline:none}
+.in span{padding-right:12px;color:var(--mute);white-space:nowrap;font-size:14px}
+.in textarea{resize:vertical}
+.out{display:flex;flex-direction:column;gap:16px}
+.fig{position:relative;min-height:300px;background:var(--panel);border-radius:14px;border:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 24px;align-items:center}
+.big{font-size:clamp(54px,8vw,84px);line-height:.95;font-weight:800;color:var(--brandHi);white-space:nowrap;letter-spacing:-.03em}
+.big small{font-size:.36em;color:var(--ink);margin-left:6px;letter-spacing:0}
+.mainlbl{font-size:15px;color:var(--mute);grid-column:1/-1}
+ul.items{list-style:none;margin:0;padding:0}
+ul.items li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+ul.items li:last-child{border:0}
+ul.items b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.how{font-size:14px;color:var(--mute);margin:0;background:var(--panel);border-radius:10px;padding:10px 12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:700 16px Inter,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn:hover{background:var(--deep);border-color:var(--deep)}
+.btn.alt{background:transparent;color:var(--brandHi)}
+.btn.alt:hover{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.acc:hover{filter:brightness(.93)}
+.btn:active{transform:translateY(1px)}
+.rooms{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.room{font:600 15px Inter,sans-serif;min-height:42px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.room[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.room.add{border-style:dashed;color:var(--brandHi)}
+.room.all{font-weight:700}
+.linkbtn{background:none;border:0;color:var(--mute);font:14px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+.linkbtn:hover{color:var(--acc)}
+#allSum table{font-size:15px}
+#allSum .hint{font-size:14px;color:var(--mute);margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.chip{font:500 13px Inter,sans-serif;min-height:30px;min-width:38px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+#toast{min-height:1.4em;font-size:14px;color:var(--brandHi);margin:0;font-weight:600}
+.sec{padding-top:clamp(24px,3.5vw,40px)}
+.sec .card{padding:clamp(18px,2.6vw,32px)}
+h2{font-size:clamp(26px,3.4vw,34px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em;font-weight:800}
+h3{font-size:22px;margin:28px 0 4px;font-weight:800}
+.sub{margin:0 0 16px;color:var(--mute);max-width:64ch}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:500;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;white-space:nowrap}
+td input{font:16px Inter,sans-serif;width:6.5em;text-align:right;border:1.5px solid var(--line);border-radius:8px;padding:7px 8px;background:var(--card);color:var(--ink)}
+.x{border:0;background:transparent;color:var(--mute);font-size:22px;width:44px;height:44px;cursor:pointer;border-radius:8px}
+.x:hover{background:var(--panel)}
+tfoot td{font:800 20px Manrope,sans-serif;border:0;padding-top:14px}
+.empty{color:var(--mute);padding:20px 0;text-align:center}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0}
+.shops{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px;margin-top:12px}
+.shops a{display:block;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--card)}
+.shops a:hover{border-color:var(--brandHi)}
+.shops b{display:block;font:800 19px Manrope,sans-serif;color:var(--brandHi)}
+.shops span{font-size:14px;color:var(--mute)}
+.mband{background:var(--acc);color:#fff;border-radius:18px;padding:clamp(20px,3vw,36px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:center}
+.mband h2{color:#fff}
+.mband p{margin:0;font-size:17px;max-width:56ch}
+.mband .btn{background:#fff;color:#a8480a;border-color:#fff;font-size:17px}
+.mband .btn:hover{background:#fff3e8}
+@media(max-width:760px){.mband{grid-template-columns:minmax(0,1fr)}.mband svg{display:none}}
+.idealgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px}
+@media(max-width:860px){.idealgrid{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;padding:0;margin:16px 0;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--fill);color:var(--brandHi);font:800 15px Manrope,sans-serif;display:grid;place-items:center}
+.lead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lead .full{grid-column:1/-1}
+.chk{display:flex;align-items:center;gap:10px;align-self:end;min-height:46px}
+.chk input{width:22px;height:22px;accent-color:var(--brand)}
+.chk label{font-size:16px;color:var(--ink);margin:0}
+#leadTxt{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:14px/1.5 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:14px 0 10px;max-height:260px;overflow:auto}
+.err{min-height:1.4em;margin:8px 0 0;font-weight:600;color:var(--brandHi)}
+footer{padding-block:28px 36px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between}
+@media(max-width:600px){.lead{grid-template-columns:minmax(0,1fr)}.fig{min-height:230px}th,td{padding:6px 3px}td input{width:5em}table{font-size:14px}.toplink span{display:none}.btns .btn{flex:1 1 auto;justify-content:center}}
+@media(prefers-reduced-motion:no-preference){#pic .pat{animation:in .35s ease-out}@keyframes in{from{opacity:0}to{opacity:1}}}
+</style>
+</head>
+<body>
+<div class="top pad"><div class="wrap">
+  <a class="brand" href="/">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#0c7489"/><path d="M9 18l5 5 11-12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    MASTERDIRECT
+  </a>
+  <a class="toplink" href="/masters"><span>Найти</span> мастера →</a>
+</div></div>
+
+<header class="hero pad"><div class="wrap">
+  <h1>Калькулятор материалов для ремонта</h1>
+  <p class="lede">Сколько купить плитки, ламината, краски и смесей — с запасом на подрезку и реальным расходом. Посчитайте комнату, соберите смету и найдите мастера.</p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+</div></header>
+
+<main>
+<section class="pad toolwrap"><div class="wrap card tool">
+  <div class="inputs">
+    <div class="rooms" id="rooms" role="tablist" aria-label="Комнаты"></div>
+    <fieldset>
+      <legend id="rlabel">Размеры комнаты</legend>
+      <div id="allSum" hidden></div>
+      <div class="grid" id="roomForm">
+        <div style="grid-column:1/-1"><label for="r-name">Название комнаты</label><div class="in"><input id="r-name" maxlength="30"></div></div>
+        <div><label for="r-L">Длина</label><div class="in"><input id="r-L" type="number" step="0.01" min="0" inputmode="decimal"><span>м</span></div></div>
+        <div><label for="r-W">Ширина</label><div class="in"><input id="r-W" type="number" step="0.01" min="0" inputmode="decimal"><span>м</span></div></div>
+        <div><label for="r-H">Высота потолка</label><div class="in"><input id="r-H" type="number" step="0.01" min="0" inputmode="decimal"><span>м</span></div></div>
+        <div><label for="r-dn">Дверей</label><div class="in"><input id="r-dn" type="number" step="1" min="0"><span>шт</span></div></div>
+        <div><label for="r-dw">Дверь, ширина × высота</label><div class="in"><input id="r-dw" type="number" step="0.05" min="0" aria-label="Ширина двери"><span>×</span><input id="r-dh" type="number" step="0.05" min="0" aria-label="Высота двери"><span>м</span></div></div>
+        <div><label for="r-wn">Окон</label><div class="in"><input id="r-wn" type="number" step="1" min="0"><span>шт</span></div></div>
+        <div class="full" style="grid-column:1/-1"><label for="r-ww">Окно, ширина × высота</label><div class="in"><input id="r-ww" type="number" step="0.05" min="0" aria-label="Ширина окна"><span>×</span><input id="r-wh" type="number" step="0.05" min="0" aria-label="Высота окна"><span>м</span></div></div>
+        <div style="grid-column:1/-1"><button class="linkbtn" id="delRoom" type="button">Удалить эту комнату</button></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend id="plabel">Материал</legend>
+      <div class="grid" id="params"></div>
+    </fieldset>
+    <p class="note">Размеры по умолчанию — пример, введите свои.</p>
+  </div>
+
+  <div class="out">
+    <div class="fig"><svg id="pic" role="img" aria-label="План комнаты с раскладкой материала"></svg></div>
+    <div class="res">
+      <div class="big" id="big"></div>
+      <ul class="items" id="items"></ul>
+      <div class="mainlbl" id="mainlbl"></div>
+    </div>
+    <p class="how" id="how"></p>
+    <div class="btns">
+      <button class="btn" id="add">+ Добавить в смету</button>
+      <a class="btn acc" id="toMaster" href="/masters">Найти мастера →</a>
+      <button class="btn alt" id="reset">Сбросить</button>
+    </div>
+    <p id="toast" aria-live="polite"></p>
+  </div>
+</div></section>
+
+<section class="pad sec"><div class="wrap card">
+  <h2>Смета</h2>
+  <p class="sub">Впишите цены из своего магазина, и итог посчитается сам.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Материал</th><th class="n">Кол-во</th><th class="n">Цена, ₾</th><th class="n">Сумма, ₾</th><th></th></tr></thead>
+    <tbody id="sm"></tbody>
+    <tfoot><tr><td colspan="3">Итого</td><td class="n" id="tot">0 ₾</td><td></td></tr></tfoot>
+  </table></div>
+  <div class="btns" style="margin-top:16px"><button class="btn" id="copy">Скопировать список</button><button class="btn alt" id="clear">Очистить</button></div>
+  <p class="note">Расчёт ориентировочный: расход у разных производителей отличается, сверяйтесь с упаковкой.</p>
+  <h3>Где купить в Грузии</h3>
+  <div class="shops">
+    <a href="https://gorgia.ge" target="_blank" rel="noopener"><b>Gorgia</b><span>Крупный строительный гипермаркет</span></a>
+    <a href="https://nova.ge" target="_blank" rel="noopener"><b>Nova</b><span>Магазины в 7 городах Грузии</span></a>
+    <a href="https://domino.com.ge" target="_blank" rel="noopener"><b>Domino</b><span>Дом, стройка и ремонт, онлайн</span></a>
+    <a href="https://iway.ge" target="_blank" rel="noopener"><b>iWay</b><span>Стройматериалы с доставкой по Тбилиси</span></a>
+    <a href="https://extra.ge" target="_blank" rel="noopener"><b>Extra.ge</b><span>Инструмент и мелочи для ремонта</span></a>
+  </div>
+</div></section>
+
+<section class="pad sec"><div class="wrap mband">
+  <svg width="86" height="86" viewBox="0 0 86 86" aria-hidden="true"><circle cx="43" cy="43" r="43" fill="#fff" fill-opacity=".18"/><path d="M27 59l20-20" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M45 25a12 12 0 0 0 16 16l-6-1-3-3-1-6z" fill="#fff"/><rect x="22" y="54" width="12" height="12" rx="3" transform="rotate(-45 28 60)" fill="#fff"/></svg>
+  <div>
+    <h2>Нужен мастер на эту работу?</h2>
+    <p>Плиточники, электрики, сантехники и бригады в Тбилиси и Батуми. Напрямую, без посредников.</p>
+  </div>
+  <div class="btns"><a class="btn" href="/masters">Каталог мастеров →</a><a class="btn" href="/jobs">Разместить заказ</a></div>
+</div></section>
+
+<section class="pad sec" id="zayavka"><div class="wrap card idealgrid">
+  <div>
+    <h2>Купить материалы в «Идеале» выгоднее</h2>
+    <p class="sub">Материалы по вашей смете можно взять по карте мастера. Оставьте заявку, и я подскажу, как купить дешевле.</p>
+    <ol class="steps"><li>Посчитайте материал и добавьте его в смету</li><li>Заполните форму, смета приложится сама</li><li>Отправьте заявку, и мы договоримся о покупке</li></ol>
+  </div>
+  <div>
+    <form id="lead" class="lead" novalidate>
+      <div><label for="l-name">Имя</label><div class="in"><input id="l-name" autocomplete="name"></div></div>
+      <div><label for="l-phone">Телефон</label><div class="in"><input id="l-phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+995"></div></div>
+      <div><label for="l-city">Город</label><div class="in"><select id="l-city"><option>Тбилиси</option><option>Батуми</option><option>Кутаиси</option><option>Другой</option></select></div></div>
+      <div class="chk"><input id="l-master" type="checkbox"><label for="l-master">Нужен мастер на работы</label></div>
+      <div class="full"><label for="l-note">Комментарий</label><div class="in"><textarea id="l-note" rows="2" placeholder="Например: нужна доставка"></textarea></div></div>
+      <div class="full"><button class="btn" type="submit">Подготовить заявку</button></div>
+    </form>
+    <p id="leadErr" class="err" aria-live="polite"></p>
+    <div id="leadOut" hidden>
+      <pre id="leadTxt"></pre>
+      <div class="btns" id="leadBtns"></div>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer class="pad"><div class="wrap">
+  <span>Калькулятор ремонта от <a href="/">MASTERDIRECT</a> — биржа мастеров и заказов в Грузии</span>
+  <span>Цены в лари (₾)</span>
+</div></footer>
+
+<script>
+{
+/* Контакты: wa — номер WhatsApp цифрами (995XXXXXXXXX), tg — ник Telegram без @ */
+const CFG={wa:'',tg:'',site:'/masters'};
+const DEF={L:4,W:3,H:2.7,dn:1,dw:0.9,dh:2.05,wn:1,ww:1.5,wh:1.4};
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ROOMS=ld('rk-rooms');
+if(!Array.isArray(ROOMS)||!ROOMS.length)ROOMS=[Object.assign({name:'Комната 1'},DEF,ld('rk-room')||{})];
+let ri=ld('rk-ri');if(ri!=='all'&&!(Number.isInteger(ri)&&ri>=0&&ri<ROOMS.length))ri=0;
+let R=ROOMS[ri==='all'?0:ri];
+const saveRooms=()=>{sv('rk-rooms',ROOMS);sv('rk-ri',ri)};
+const f=(n,d=1)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d});
+const up=Math.ceil;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const g1=r=>{const P=2*(r.L+r.W),A=r.L*r.W,op=r.dn*r.dw*r.dh+r.wn*r.ww*r.wh;return{P,A,op,Aw:Math.max(0,P*r.H-op),doorW:r.dn*r.dw,winW:r.wn*r.ww,H:r.H}};
+const geo=()=>{const rs=ri==='all'?ROOMS:[R],g={P:0,A:0,op:0,Aw:0,doorW:0,winW:0,H:0,rooms:rs};rs.forEach(r=>{const x=g1(r);for(const k in x){if(k==='H')g.H=Math.max(g.H,x.H);else g[k]+=x[k]}});return g};
+const IC={
+ tile:'<rect x="3" y="3" width="10" height="10" rx="1.5"/><rect x="15" y="3" width="10" height="10" rx="1.5"/><rect x="3" y="15" width="10" height="10" rx="1.5"/><rect x="15" y="15" width="10" height="10" rx="1.5"/>',
+ lam:'<rect x="3" y="4" width="22" height="5" rx="1"/><rect x="3" y="11.5" width="22" height="5" rx="1"/><rect x="3" y="19" width="22" height="5" rx="1"/><path d="M11 4v5M18 11.5v5M8 19v5"/>',
+ paint:'<rect x="4" y="3" width="17" height="7" rx="2"/><path d="M21 6.5h3v6h-10v4"/><rect x="12" y="16.5" width="4" height="9" rx="1.5"/>',
+ wp:'<path d="M5 5a3 3 0 0 1 6 0v18H5z"/><path d="M11 5h12v14H11"/><path d="M15 9h4M15 13h4"/>',
+ pl:'<path d="M4 18l10-10h10v4L14 22H4z"/><path d="M14 8v-4"/>',
+ scr:'<path d="M3 20h22M3 15h22M3 10h22"/><path d="M6 20l3-5M12 20l3-5M18 20l3-5"/>'
+};
+
+/* укладка пола: код, название, запас %, примечание, рисунок, смещение ряда, поворот */
+const FLAY=[
+ ['free','Палуба, свободное смещение',5,'Обрезок ряда идёт в начало следующего, отходов меньше всего.','off','r',0],
+ ['h3','Со смещением на 1/3',7,'Смещение на треть планки, аккуратный повторяющийся рисунок.','off',1/3,0],
+ ['h2','Со смещением на 1/2 (кирпич)',7,'Стыки через ряд на одной линии, подходит для коротких планок.','off',.5,0],
+ ['diag','По диагонали',15,'Много косых резов у стен, зато визуально расширяет комнату.','off','r',1],
+ ['her','Ёлочка',15,'Нужны планки ёлочкой (замки A и B) или штучный паркет; длина планки обычно в 4–8 раз больше ширины.','her',0,1],
+ ['fr','Французская ёлка',20,'Нужны планки со скошенными под 45° торцами; укладка дороже и дольше.','fr',0,0]];
+const TLAY=[['str','Прямая',10,'grid',0,0],['h2','Со смещением 1/2',12,'off',.5,0],['h3','Со смещением 1/3',12,'off',1/3,0],['diag','По диагонали',15,'grid',0,1],['her','Ёлочка',15,'her',0,1]];
+const FT=[['lam','Ламинат'],['spc','Кварцвинил SPC'],['pd','Паркетная доска'],['eng','Инженерная доска'],['par','Штучный паркет'],['mas','Массивная доска']];
+const rnd=i=>{const x=Math.sin(i*12.9898+7.13)*43758.5453;return x-Math.floor(x)};
+function lay(x,y,w,h,k,p,col){
+ const L=p.L*k,Wd=p.W*k,cx=x+w/2,cy=y+h/2,R=Math.hypot(w,h)/2+4;
+ if(!(L>1.5&&Wd>1.5))return'';
+ let d='';const near=(px,py)=>Math.abs(px-cx)<R+L&&Math.abs(py-cy)<R+L;
+ if(p.kind==='grid'||p.kind==='off'){let i=0;
+  for(let Y=cy-R-Wd;Y<cy+R;Y+=Wd,i++){const o=p.kind==='grid'?0:p.off==='r'?(0.25+rnd(i)*0.5)*L:((i*p.off)%1)*L;
+   for(let X=cx-R-L-o;X<cx+R;X+=L)d+=`M${X.toFixed(1)} ${Y.toFixed(1)}h${L.toFixed(1)}v${Wd.toFixed(1)}h${(-L).toFixed(1)}z`}}
+ else if(p.kind==='her'){const J=Math.ceil(2*R/L)+2;
+  for(let j=-J;j<=J;j++){const N=Math.ceil((R+Math.abs(j)*L)/Wd)+2;
+   for(let n=-N;n<=N;n++){const hx=cx+n*Wd-j*L,hy=cy+n*Wd+j*L;
+    if(near(hx,hy))d+=`M${hx.toFixed(1)} ${hy.toFixed(1)}h${L.toFixed(1)}v${Wd.toFixed(1)}h${(-L).toFixed(1)}z`;
+    if(near(hx,hy+Wd))d+=`M${hx.toFixed(1)} ${(hy+Wd).toFixed(1)}h${Wd.toFixed(1)}v${L.toFixed(1)}h${(-Wd).toFixed(1)}z`}}}
+ else if(p.kind==='fr'){const a=L*0.7071,hh=Wd/0.7071;
+  for(let X=cx-R-2*a;X<cx+R+a;X+=2*a)for(let Y=cy-R-a-hh;Y<cy+R+a;Y+=hh){
+   d+=`M${X.toFixed(1)} ${Y.toFixed(1)}l${a.toFixed(1)} ${(-a).toFixed(1)}v${hh.toFixed(1)}l${(-a).toFixed(1)} ${a.toFixed(1)}z`;
+   d+=`M${(X+a).toFixed(1)} ${(Y-a).toFixed(1)}l${a.toFixed(1)} ${a.toFixed(1)}v${hh.toFixed(1)}l${(-a).toFixed(1)} ${(-a).toFixed(1)}z`}}
+ return `<g${p.rot?` transform="rotate(45 ${cx} ${cy})"`:''}><path d="${d}" fill="none" stroke="${col}" stroke-opacity=".6" stroke-width="1" stroke-linejoin="round"/></g>`;
+}
+const MKO=[['a','Авто (по слою)'],['6','6 мм'],['10','10 мм'],['0','Без маяков']];
+const C={
+ tile:{name:'Плитка',fields:[
+  {id:'surf',l:'Где кладём',o:[['floor','Пол'],['wall','Стены']],v:'floor'},
+  {id:'a',l:'Плитка, длина',u:'см',v:60},{id:'b',l:'Плитка, ширина',u:'см',v:60},
+  {id:'lay',l:'Раскладка',o:TLAY.map(x=>[x[0],x[1]+' (+'+x[2]+'%)']),v:'str'},{id:'wz',l:'Свой запас (0 — авто)',u:'%',v:0},
+  {id:'box',l:'Плиток в коробке',u:'шт',v:4},{id:'nt',l:'Зуб гребёнки',o:[['3.5','6 мм'],['4.5','8 мм'],['5.5','10 мм'],['6.5','12 мм']],v:'5.5'},
+  {id:'j',l:'Ширина шва',u:'мм',v:2},{id:'t',l:'Толщина плитки',u:'мм',v:9},
+  {id:'gb',l:'Клей, мешок',u:'кг',v:25,dl:[5,20,25]},{id:'grb',l:'Затирка, упаковка',u:'кг',v:2,dl:[1,2,5]}],
+  run(g,v){const ly=TLAY.find(x=>x[0]===v.lay)||TLAY[0],w=(v.wz>0?v.wz:ly[2])/100,S=v.surf==='wall'?g.Aw:g.A,ta=v.a*v.b/1e4,n=up(S*(1+w)/ta),bx=up(n/v.box),glue=S*v.nt,am=v.a*10,bm=v.b*10,gr=S*(am+bm)/(am*bm)*v.t*v.j*1.6;
+   return{big:n,u:'шт',lbl:`плиток ${v.a}×${v.b} см на ${f(S)} м² ${v.surf==='wall'?'стен':'пола'}`,
+   it:[['Плитка '+v.a+'×'+v.b,bx,'кор.'],['Плиточный клей, '+f(v.gb)+' кг',up(glue/(v.gb||25)),'меш.'],['Затирка, '+f(v.grb)+' кг',up(gr/(v.grb||2)),'уп.']],
+   how:`${ly[1]}: ${f(S)} м² × ${f(1+w,2)} запас ÷ ${f(ta,3)} м² плитки = ${n} шт. Клей ${f(glue,0)} кг (≈${v.nt} кг/м² для гребёнки), затирка ${f(gr)} кг по формуле (A+B)/(A×B)×толщина×шов×1,6.`,
+   pic:{mode:v.surf==='wall'?'wall':'floor',kind:ly[3],off:ly[4],rot:ly[5],L:v.a/100,W:v.b/100}}}},
+ lam:{name:'Ламинат и паркет',fields:[
+  {id:'ty',l:'Покрытие',o:FT.map(x=>[x[0],x[1]]),v:'lam'},
+  {id:'lay',l:'Способ укладки',o:FLAY.map(x=>[x[0],x[1]+' (+'+x[2]+'%)']),v:'free'},
+  {id:'ln',l:'Длина планки',u:'см',v:138,s:0.1},{id:'wd',l:'Ширина планки',u:'см',v:19.3,s:0.1},
+  {id:'pk',l:'Площадь в упаковке',u:'м²',v:2.13,s:0.01},
+  {id:'base',l:'Основание',o:[['u','На подложку'],['b','Подложка уже встроена'],['g','На клей']],v:'u'},
+  {id:'rl',l:'Подложка в рулоне',u:'м²',v:10,dl:[5,10,20,25]},{id:'gk',l:'Клей, ведро',u:'кг',v:14,dl:[7,10,14,21]},
+  {id:'bl',l:'Длина плинтуса',u:'м',v:2.5,s:0.1,dl:[2,2.2,2.4,2.5,3]},{id:'wz',l:'Свой запас (0 — авто)',u:'%',v:0}],
+  run(g,v){const ly=FLAY.find(x=>x[0]===v.lay)||FLAY[0],ty=FT.find(x=>x[0]===v.ty)||FT[0],wp=v.wz>0?v.wz:ly[2],w=wp/100,need=g.A*(1+w),pk=up(need/v.pk),pcs=up(need/(v.ln*v.wd/1e4)),run=Math.max(0,g.P-g.doorW),bl=up(run*1.05/v.bl);
+   const it=[[ty[1]+', уп. '+f(v.pk,2)+' м²',pk,'уп.']];
+   if(v.base==='u')it.push(['Подложка, рулон '+f(v.rl)+' м²',up(g.A*1.1/v.rl),'рул.']);
+   if(v.base==='g')it.push(['Клей для паркета, '+f(v.gk)+' кг (≈1,2 кг/м²)',up(g.A*1.2/v.gk),'вед.']);
+   it.push(['Плинтус '+f(v.bl)+' м',bl,'шт']);
+   return{big:pk,u:'уп.',lbl:`${ty[1].toLowerCase()}, ${ly[1].toLowerCase()} — ${f(g.A)} м², ≈${pcs} планок`,it,
+   how:`${f(g.A)} м² + ${wp}% запаса на «${ly[1].toLowerCase()}» = ${f(need,2)} м² ÷ ${f(v.pk,2)} м² = ${pk} уп. ${ly[3]} Плинтус: периметр ${f(g.P)} м минус дверные проёмы + 5% на запилы.`,
+   pic:{mode:'floor',kind:ly[4],off:ly[5],rot:ly[6],L:v.ln/100,W:v.wd/100}}}},
+ paint:{name:'Краска',fields:[
+  {id:'k',l:'Слоёв',u:'шт',v:2},{id:'cv',l:'Расход: 1 л на',u:'м²',v:8},
+  {id:'can',l:'Банка / ведро',u:'л',v:10,s:0.1,dl:[0.9,1,2.5,2.7,3,4.5,5,9,10,15,20]},
+  {id:'ceil',l:'Потолок тоже',o:[['0','Нет'],['1','Да']],v:'0'},{id:'pr',l:'Грунтовка, канистра',u:'л',v:10,dl:[1,5,10]}],
+  run(g,v){const S=g.Aw+(+v.ceil?g.A:0),l=S*v.k/v.cv*1.1,c=up(l/(+v.can||10)),pr=up(S*0.15/(v.pr||10));
+   return{big:f(l),u:'л',lbl:`краски на ${f(S)} м² в ${v.k} слоя`,it:[['Краска, '+f(+v.can)+' л',c,'шт'],['Грунтовка, '+f(v.pr)+' л',pr,'кан.']],
+   how:`${f(S)} м² × ${v.k} слоя ÷ ${v.cv} м²/л × 1,1 = ${f(l)} л. Грунт ≈0,15 л/м² в один слой.`,pic:{mode:'wall',pat:'paint'}}}},
+ wp:{name:'Обои',fields:[
+  {id:'rw',l:'Ширина рулона',o:[['0.53','0,53 м'],['1.06','1,06 м']],v:'1.06'},{id:'rl',l:'Длина рулона',u:'м',v:10.05,s:0.01},
+  {id:'rp',l:'Раппорт (подгон рисунка)',u:'см',v:0},{id:'al',l:'Припуск на полосу',u:'см',v:10}],
+  run(g,v){const rw=+v.rw;let st=0,rl=0,wdT=0,sh=0,per=1;
+   g.rooms.forEach(r=>{const x=g1(r);sh=r.H+v.rp/100+v.al/100;per=Math.max(1,Math.floor(v.rl/sh));const wd=Math.max(0,x.P-x.doorW-x.winW),s1=up(wd/rw);st+=s1;wdT+=wd;rl+=s1/per});
+   const n=up(rl-1e-9),gl=up(g.Aw/25);
+   return{big:n,u:'рул.',lbl:`обоев шириной ${f(rw,2)} м`,it:[['Обои '+f(rw,2)+'×'+f(v.rl,2)+' м',n,'рул.'],['Клей для обоев (≈25 м²)',gl,'пач.']],
+   how:g.rooms.length>1?`По комнатам: ${f(wdT)} м стен без проёмов → ${st} полос, полосы из одного рулона считаются по высоте каждой комнаты → ${n} рул.`:`Полоса ${f(sh,2)} м → ${per} полос из рулона. Оклеиваем ${f(wdT)} м по периметру без проёмов → ${st} полос ÷ ${per} = ${n} рул.`,pic:{mode:'wall',pat:'strips',sw:rw}}}},
+ pl:{name:'Штукатурка',fields:[
+  {id:'tp',l:'Смесь',o:[['g','Гипсовая (≈0,9 кг/м²·мм)'],['m','Гипсовая машинная (≈1 кг/м²·мм)'],['c','Цементная (≈1,7 кг/м²·мм)']],v:'g'},{id:'bg',l:'Мешок',u:'кг',v:30,dl:[5,25,30,40,50]},
+  {id:'t',l:'Средний слой',u:'мм',v:15},{id:'ceil',l:'Потолок тоже',o:[['0','Нет'],['1','Да']],v:'0'},
+  {id:'mk',l:'Маяки',o:MKO,v:'a'},{id:'ml',l:'Длина маяка',u:'м',v:3,s:0.5,dl:[2.5,3]},
+  {id:'pr',l:'Грунтовка, канистра',u:'л',v:10,dl:[1,5,10]}],
+  run(g,v){const S=g.Aw+(+v.ceil?g.A:0),r={g:0.9,m:1,c:1.7}[v.tp]||0.9,bag=v.bg||30,kg=S*v.t*r*1.05,b=up(kg/bag),ms=v.mk==='a'?(v.t<15?6:10):+v.mk,ml=v.ml||3;
+   let mk=0;g.rooms.forEach(rm=>{const x=g1(rm);mk+=(up(x.P/1.5)+4)*up(rm.H/ml);if(+v.ceil)mk+=(up(rm.W/1.5)+1)*up(rm.L/ml)});
+   const it=[[(v.tp==='c'?'Штукатурка цементная, ':'Штукатурка гипсовая, ')+f(bag)+' кг',b,'меш.']];
+   if(ms)it.push(['Маяки '+ms+' мм, '+f(ml)+' м',mk,'шт']);
+   it.push(['Грунтовка, '+f(v.pr)+' л',up(S*0.15/(v.pr||10)),'кан.']);
+   const warn=ms&&v.t<ms+4?` Внимание: слой ${v.t} мм тонковат для маяка ${ms} мм, нужно хотя бы ${ms+4} мм.`:'';
+   return{big:b,u:'меш.',lbl:`${v.tp==='c'?'цементной':'гипсовой'} штукатурки на ${f(S)} м²`,it,
+   how:`${f(S)} м² × ${v.t} мм × ${f(r,1)} кг/м²·мм × 1,05 = ${f(kg,0)} кг.${ms?` Маяки ${ms} мм${v.mk==='a'?' (подобраны по слою: до 15 мм — 6 мм, от 15 мм — 10 мм)':''}: через каждые 1,5 м плюс по углам, по высоте ${f(ml)} м.`:' Без маяков.'}${warn}`,pic:{mode:'wall',pat:'beacons'}}}},
+ scr:{name:'Стяжка',fields:[
+  {id:'tp',l:'Тип',o:[['c','ЦПС / пескобетон (≈2 кг/м²·мм)'],['s','Наливной пол (≈1,6 кг/м²·мм)']],v:'c'},{id:'bg',l:'Мешок',u:'кг',v:25,dl:[20,25,40,50]},
+  {id:'t',l:'Толщина',u:'мм',v:50},{id:'mk',l:'Маяки',o:MKO,v:'a'},{id:'ml',l:'Длина маяка',u:'м',v:3,s:0.5,dl:[2.5,3]},{id:'pr',l:'Грунтовка, канистра',u:'л',v:10,dl:[1,5,10]}],
+  run(g,v){const r=v.tp==='c'?2:1.6,bag=v.bg||25,kg=g.A*v.t*r*1.05,b=up(kg/bag),ms=v.mk==='a'?(v.tp==='c'?10:0):+v.mk,ml=v.ml||3;
+   let mk=0;g.rooms.forEach(rm=>{mk+=(up(Math.min(rm.L,rm.W)/1.2)+1)*up(Math.max(rm.L,rm.W)/ml)});
+   return{big:b,u:'меш.',lbl:`${v.tp==='c'?'ЦПС':'наливного пола'} при слое ${v.t} мм`,it:[[(v.tp==='c'?'ЦПС, ':'Наливной пол, ')+f(bag)+' кг',b,'меш.']].concat(ms?[['Маяки '+ms+' мм, '+f(ml)+' м',mk,'шт']]:[]).concat([['Демпферная лента, 25 м',up(g.P/25),'рул.'],['Грунтовка, '+f(v.pr)+' л',up(g.A*0.2/(v.pr||10)),'кан.']]),
+   how:`${f(g.A)} м² × ${v.t} мм × ${f(r,1)} кг/м²·мм × 1,05 = ${f(kg,0)} кг, это ${f(kg/1000,2)} т.${ms?` Маяки ${ms} мм рядами через 1,2 м вдоль длинной стены.`:v.tp==='s'?' Наливной пол маяков не требует.':''}`,pic:{mode:'floor',pat:'screed'}}}}
+};
+const V=ld('rk-vals')||{};
+for(const k in C){V[k]=V[k]||{};for(const fl of C[k].fields)if(V[k][fl.id]===undefined||(fl.o&&!fl.o.some(o=>o[0]==V[k][fl.id])))V[k][fl.id]=fl.v}
+let cur=ld('rk-cur');if(!C[cur])cur='tile';
+let SM=ld('rk-sm')||[];
+let last=null;
+
+const $=id=>document.getElementById(id);
+$('tabs').innerHTML=Object.keys(C).map(k=>`<button class="tab" role="tab" data-k="${k}"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IC[k]}</svg>${C[k].name}</button>`).join('');
+const RK=['L','W','H','dn','dw','dh','wn','ww','wh'];
+RK.forEach(k=>{const e=$('r-'+k);e.addEventListener('input',()=>{const x=parseFloat(e.value);R[k]=isFinite(x)&&x>=0?x:0;saveRooms();calc()})});
+$('r-name').addEventListener('input',()=>{R.name=$('r-name').value.slice(0,30);saveRooms();renderRooms(true)});
+function fillRoom(){RK.forEach(k=>$('r-'+k).value=R[k]);$('r-name').value=R.name||''}
+function renderRooms(keepForm){
+ const all=ri==='all';
+ $('rooms').innerHTML=ROOMS.map((r,i)=>`<button class="room" role="tab" data-r="${i}" aria-selected="${ri===i}">${esc(r.name||('Комната '+(i+1)))}</button>`).join('')+`<button class="room add" type="button" data-r="add">+ Комната</button>`+(ROOMS.length>1?`<button class="room all" role="tab" data-r="all" aria-selected="${all}">Все комнаты (${ROOMS.length})</button>`:'');
+ if(keepForm)return;
+ $('roomForm').hidden=all;$('allSum').hidden=!all;
+ $('rlabel').textContent=all?'Вся квартира':'Размеры комнаты';
+ $('delRoom').hidden=ROOMS.length<2;
+ if(all){let tA=0,tW=0;const rows=ROOMS.map(r=>{const x=g1(r);tA+=x.A;tW+=x.Aw;return`<tr><td>${esc(r.name)}</td><td class="n">${f(x.A)}</td><td class="n">${f(x.Aw)}</td></tr>`}).join('');
+  $('allSum').innerHTML=`<div class="scroll"><table><thead><tr><th>Комната</th><th class="n">Пол, м²</th><th class="n">Стены, м²</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Всего</td><td class="n">${f(tA)}</td><td class="n">${f(tW)}</td></tr></tfoot></table></div><p class="hint">Материал считается на все комнаты сразу, запас общий. Чтобы изменить размеры, выберите комнату.</p>`}
+ else fillRoom();
+}
+$('rooms').addEventListener('click',e=>{const b=e.target.closest('.room');if(!b)return;const v=b.dataset.r;
+ if(v==='add'){ROOMS.push(Object.assign({},DEF,{name:'Комната '+(ROOMS.length+1),L:3,W:3}));ri=ROOMS.length-1}
+ else ri=v==='all'?'all':+v;
+ R=ROOMS[ri==='all'?0:ri];saveRooms();renderRooms();calc();
+ if(v==='add'){$('r-name').focus();$('r-name').select()}});
+$('delRoom').addEventListener('click',()=>{if(ROOMS.length<2||ri==='all')return;ROOMS.splice(ri,1);ri=Math.max(0,ri-1);R=ROOMS[ri];saveRooms();renderRooms();calc()});
+
+function renderParams(){
+ const c=C[cur];$('plabel').textContent=c.name;
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.k===cur));
+ $('params').innerHTML=c.fields.map(fl=>{const id='p-'+cur+'-'+fl.id,v=V[cur][fl.id];
+  return `<div><label for="${id}">${fl.l}</label><div class="in">${fl.o?`<select id="${id}" data-f="${fl.id}">${fl.o.map(o=>`<option value="${o[0]}"${o[0]==v?' selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="${id}" data-f="${fl.id}" type="number" min="0" step="${fl.s||1}" inputmode="decimal" value="${esc(v)}"${fl.dl?` list="dl-${id}"`:''}><span>${fl.u}</span>${fl.dl?`<datalist id="dl-${id}">${fl.dl.map(x=>`<option value="${x}">`).join('')}</datalist>`:''}`}</div>${fl.dl?`<div class="chips">${fl.dl.map(x=>`<button type="button" class="chip${+v===x?' on':''}" data-set="${id}" data-v="${x}">${f(x)}</button>`).join('')}</div>`:''}</div>`}).join('');
+ $('params').querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const e=$(c.dataset.set);e.value=c.dataset.v;e.dispatchEvent(new Event('input'));c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c))}));
+ $('params').querySelectorAll('[data-f]').forEach(e=>e.addEventListener('input',()=>{const fl=e.dataset.f;V[cur][fl]=e.tagName==='SELECT'?e.value:(parseFloat(e.value)||0);sv('rk-vals',V);calc()}));
+}
+
+function calc(){
+ const g=geo(),v={};for(const fl of C[cur].fields){const x=V[cur][fl.id];v[fl.id]=fl.o?x:+x}
+ let r;try{r=C[cur].run(g,v)}catch(e){r=null}
+ const bad=!r||!isFinite(parseFloat(String(r.big).replace(',','.').replace(/\s/g,'')))||g.A<=0;
+ if(bad){$('big').textContent='—';$('items').innerHTML='';$('mainlbl').textContent='Введите размеры комнаты больше нуля';$('how').textContent='';last=null;draw();return}
+ last=r;
+ $('big').innerHTML=`${esc(r.big)}<small>${esc(r.u)}</small>`;
+ $('mainlbl').textContent=r.lbl;
+ $('items').innerHTML=r.it.map(i=>`<li><span>${esc(i[0])}</span><b>${f(i[1],0)} ${esc(i[2])}</b></li>`).join('');
+ $('how').textContent=r.how;
+ draw();
+}
+
+const s=$('pic');
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ if(!last){s.innerHTML='';return}
+ const p=last.pic,m=34,ink='var(--ink)',br='var(--brandHi)';
+ let out='';
+ if(ri==='all'){
+  const gap=24,sumL=ROOMS.reduce((a,r)=>a+r.L,0),maxW=Math.max(...ROOMS.map(r=>r.W)),k=Math.min((W-2*m-gap*(ROOMS.length-1))/Math.max(sumL,0.01),(H-2*m-36)/Math.max(maxW,0.01));
+  let x=(W-(sumL*k+gap*(ROOMS.length-1)))/2;const yb=(H+maxW*k)/2-10;
+  ROOMS.forEach(r=>{const w=r.L*k,h=r.W*k,y=yb-h;
+   out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--fill)" stroke="${ink}" stroke-width="2.5" rx="2" class="pat"/>`;
+   if(w>44){out+=`<text x="${x+w/2}" y="${yb+20}" text-anchor="middle">${esc(String(r.name).slice(0,Math.max(3,Math.floor(w/8))))}</text>`;if(h>24)out+=`<text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="middle">${f(r.L*r.W)} м²</text>`}
+   x+=w+gap});
+  s.innerHTML=out;return}
+ if(p.mode==='floor'){
+  const k=Math.min((W-2*m)/R.L,(H-2*m)/R.W),w=R.L*k,h=R.W*k,x=(W-w)/2,y=(H-h)/2;
+  out+=`<defs><clipPath id="cp"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--fill)"/>`;
+  let pat='';
+  if(p.kind){out+=`<g clip-path="url(#cp)" class="pat">${lay(x,y,w,h,k,p,br)}</g>`}
+  else if(p.pat==='screed'){
+   for(let X=x-h;X<x+w;X+=10)pat+=`M${X} ${y+h}L${X+h} ${y}`;
+   out+=`<g clip-path="url(#cp)" class="pat"><path d="${pat}" stroke="${br}" stroke-opacity=".3"/></g><text x="${x+w/2}" y="${y+h/2}" text-anchor="middle">слой ${esc(V.scr.t)} мм</text>`;
+  }
+  for(let i=0;i<R.dn&&i<4;i++){const dw=R.dw*k;out+=`<path d="M${x+12+i*(dw+14)} ${y+h}h${dw}" stroke="var(--panel)" stroke-width="5"/><path d="M${x+12+i*(dw+14)} ${y+h}a${dw} ${dw} 0 0 1 ${dw} ${-dw}" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-dasharray="3 3"/>`}
+  out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${ink}" stroke-width="3" rx="2"/>`;
+  out+=`<text x="${x+w/2}" y="${y-10}" text-anchor="middle">${f(R.L,2)} м</text><text x="${x-10}" y="${y+h/2}" text-anchor="end" dominant-baseline="middle">${f(R.W,2)} м</text>`;
+ } else {
+  const g=geo(),k=Math.min((W-2*m)/g.P,(H-2*m-14)/R.H),w=g.P*k,h=R.H*k,x=(W-w)/2,y=(H-h)/2-4,walls=[R.L,R.W,R.L,R.W];
+  out+=`<defs><clipPath id="cp"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath></defs>`;
+  let fill=p.pat==='paint'?'var(--fill2)':'var(--fill)',pat='';
+  out+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+  if(p.pat==='strips'){let i=0;for(let X=x;X<x+w;X+=p.sw*k,i++)if(i%2)pat+=`<rect x="${X}" y="${y}" width="${p.sw*k}" height="${h}" fill="var(--fill2)"/>`}
+  if(p.kind)pat+=lay(x,y,w,h,k,p,br);
+  if(p.pat==='beacons'){let d='';for(let X=x+0.2*k;X<x+w;X+=1.5*k)d+=`M${X} ${y}V${y+h}`;pat+=`<path d="${d}" stroke="var(--acc)" stroke-width="2" fill="none"/>`}
+  out+=`<g clip-path="url(#cp)" class="pat">${pat}</g>`;
+  let acc=0,ops='';
+  walls.forEach((wl,i)=>{const wx=x+acc*k;
+   for(let d=0;d<R.dn;d++)if(d%4===i){const dx=wx+Math.min(0.3,Math.max(0,wl-R.dw))*k;ops+=`<rect x="${dx}" y="${y+h-R.dh*k}" width="${R.dw*k}" height="${R.dh*k}" fill="var(--panel)" stroke="${ink}"/>`}
+   for(let d=0;d<R.wn;d++)if((d+1)%4===i){const dx=wx+Math.max(0,(wl-R.ww)/2)*k;ops+=`<rect x="${dx}" y="${y+h-(0.9+R.wh)*k}" width="${R.ww*k}" height="${R.wh*k}" fill="var(--panel)" stroke="${ink}"/>`}
+   if(i)ops+=`<path d="M${wx} ${y}V${y+h}" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+   if(wl*k>40)ops+=`<text x="${wx+wl*k/2}" y="${y+h+18}" text-anchor="middle">${f(wl,2)} м</text>`;
+   acc+=wl});
+  out+=ops+`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${ink}" stroke-width="3"/>`;
+  out+=`<text x="${x}" y="${y-10}">Стены в развёртке, ${f(g.Aw)} м² без проёмов</text>`;
+ }
+ s.innerHTML=out;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+function renderSM(){
+ if(!SM.length){$('sm').innerHTML=`<tr><td colspan="5" class="empty">Пока пусто. Посчитайте материал и нажмите «Добавить в смету».</td></tr>`;$('tot').textContent='0 ₾';return}
+ $('sm').innerHTML=SM.map((r,i)=>`<tr><td>${esc(r.n)}</td><td class="n">${f(r.q,0)} ${esc(r.u)}</td><td class="n"><input type="number" min="0" step="0.01" inputmode="decimal" data-i="${i}" value="${r.p||''}" aria-label="Цена: ${esc(r.n)}"></td><td class="n">${f(r.q*(r.p||0),2)}</td><td><button class="x" data-d="${i}" aria-label="Удалить строку">×</button></td></tr>`).join('');
+ $('tot').textContent=f(SM.reduce((a,r)=>a+r.q*(r.p||0),0),2)+' ₾';
+ $('sm').querySelectorAll('input').forEach(e=>e.addEventListener('change',()=>{SM[+e.dataset.i].p=parseFloat(e.value)||0;sv('rk-sm',SM);renderSM()}));
+ $('sm').querySelectorAll('.x').forEach(b=>b.addEventListener('click',()=>{SM.splice(+b.dataset.d,1);sv('rk-sm',SM);renderSM()}));
+}
+const toast=t=>{$('toast').textContent=t;clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').textContent='',2500)};
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cur=b.dataset.k;sv('rk-cur',cur);renderParams();calc()});
+$('add').addEventListener('click',()=>{if(!last)return;last.it.forEach(i=>{const ex=SM.find(r=>r.n===i[0]&&r.u===i[2]);if(ex)ex.q+=i[1];else SM.push({n:i[0],q:i[1],u:i[2],p:0})});sv('rk-sm',SM);renderSM();toast('✓ Добавлено в смету: '+C[cur].name.toLowerCase()+(ri==='all'?', все комнаты':', '+R.name))});
+$('reset').addEventListener('click',()=>{if(ri==='all'){toast('Выберите комнату, чтобы сбросить её размеры');return}const nm=R.name;Object.assign(R,DEF,{name:nm});saveRooms();fillRoom();calc()});
+$('clear').addEventListener('click',()=>{SM=[];sv('rk-sm',SM);renderSM()});
+$('copy').addEventListener('click',()=>{if(!SM.length){toast('Смета пустая');return}
+ const t=SM.map(r=>`${r.n} — ${f(r.q,0)} ${r.u}${r.p?` × ${f(r.p,2)} = ${f(r.q*r.p,2)} ₾`:''}`).join('\n')+`\nИтого: ${$('tot').textContent}`;
+ try{navigator.clipboard.writeText(t).then(()=>toast('Список скопирован'),()=>toast('Не удалось скопировать'))}catch(e){toast('Не удалось скопировать')}});
+
+$('lead').addEventListener('submit',e=>{e.preventDefault();
+ const nm=$('l-name').value.trim(),ph=$('l-phone').value.trim();
+ if(!nm||ph.replace(/\D/g,'').length<9){$('leadErr').textContent='Укажите имя и телефон';return}
+ $('leadErr').textContent=SM.length?'':'Смета пустая — заявка уйдёт без списка материалов';
+ const t=['Заявка: покупка в «Идеале»','Имя: '+nm,'Телефон: '+ph,'Город: '+$('l-city').value,'Нужен мастер: '+($('l-master').checked?'да':'нет')].concat($('l-note').value.trim()?['Комментарий: '+$('l-note').value.trim()]:[]).concat(SM.length?['','Смета:'].concat(SM.map(r=>'— '+r.n+': '+f(r.q,0)+' '+r.u)):[]).join('\n');
+ $('leadTxt').textContent=t;
+ let b='';
+ if(CFG.wa)b+=`<a class="btn" href="https://wa.me/${esc(CFG.wa)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Отправить в WhatsApp</a>`;
+ if(CFG.tg)b+=`<a class="btn alt" href="https://t.me/${esc(CFG.tg)}" target="_blank" rel="noopener">Открыть Telegram</a>`;
+ if($('l-master').checked)b+=`<a class="btn acc" href="${esc(CFG.site)}">Найти мастера на MASTERDIRECT</a>`;
+ b+=`<button class="btn alt" type="button" id="leadCopy">Скопировать заявку</button>`;
+ $('leadBtns').innerHTML=b;$('leadOut').hidden=false;
+ $('leadCopy').addEventListener('click',()=>{try{navigator.clipboard.writeText(t).then(()=>{$('leadErr').textContent='Заявка скопирована'},()=>{$('leadErr').textContent='Не удалось скопировать'})}catch(x){$('leadErr').textContent='Не удалось скопировать'}});
+});
+renderRooms();renderParams();calc();renderSM();
+}
+</script>
+</body>
+</html>

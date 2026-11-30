@@ -10,6 +10,8 @@ workers_dev = true
 SITE_ORIGIN = "https://masterdirect.ge"
 ALLOWED_ORIGINS = "https://masterdirect.ge,https://www.masterdirect.ge"
 ADMIN_EMAILS = "admin@smartbuild.tech"
+# Кому приходят копии новых заказов, анкет мастеров и отзывов (chat id, через запятую; узнать — /myid).
+ADMIN_CHAT_IDS = "5004514291"
 SUPABASE_URL = "https://xixafoznxsupsxotdjqx.supabase.co"
 
 [[d1_databases]]

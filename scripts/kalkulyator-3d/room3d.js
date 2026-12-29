@@ -13,7 +13,7 @@ export function create(canvas,onPick){
  sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=6;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sc.add(hemi,sun,sun.target);
  const flat=(c,r=.8)=>new MeshStandardMaterial({color:c,roughness:r});
  const M={white:flat('#f4f1ea'),rim:flat('#ffffff',.9),door:flat('#b58c5e',.55),knob:new MeshStandardMaterial({color:'#c9ccd0',roughness:.3,metalness:.9}),sky:new MeshBasicMaterial({color:'#cfe6f5'}),ceil:new MeshStandardMaterial({color:'#f7f6f2',roughness:.95,emissive:'#fffaf0',emissiveIntensity:.22}),base:flat('#c9c4ba',.95),line:new LineBasicMaterial({color:'#ffc04d'})};
- let root=null,D=null,walls=[],line=null,own=[],sel=null,raf=0;
+ let inline=false,root=null,D=null,walls=[],line=null,own=[],sel=null,raf=0;
  const view={mode:'top',th:-.55,ph:.85,dist:8,yaw:0,pitch:-.12,fov:66};
  const P=(w,s,y,d)=>w===0?[s-D.L/2,y,D.W/2-d]:w===2?[s-D.L/2,y,d-D.W/2]:w===1?[D.L/2-d,y,s-D.W/2]:[d-D.L/2,y,s-D.W/2];
  const IN=[[0,0,-1],[-1,0,0],[0,0,1],[1,0,0]],AX=[[1,0,0],[0,0,1],[1,0,0],[0,0,1]];
@@ -80,6 +80,9 @@ export function create(canvas,onPick){
  const paint=()=>{raf=0;place();gl.render(sc,cam)},draw=()=>{if(!raf&&D)raf=requestAnimationFrame(paint)};
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;gl.setPixelRatio(Math.min(2,devicePixelRatio||1));gl.setSize(w,h,false);cam.aspect=w/h;draw()}
  function mode(m){view.mode=m;if(m==='top')Object.assign(view,{th:-.55,ph:.85,dist:1});else Object.assign(view,{yaw:.62,pitch:-.14,fov:66});draw()}
+ /* внутри страницы: вертикальный жест листает страницу, на весь экран — крутит комнату */
+ const embed=v=>{inline=v;canvas.style.touchAction=v?'pan-y':'none';resize()};
+ const face3=w=>{const n=IN[w];if(!D)return;if(view.mode==='top'){if((Math.sin(view.th)*n[0]+Math.cos(view.th)*n[2])<.35)view.th=Math.atan2(n[0],n[2])-.4}else view.yaw=Math.atan2(-n[0],n[2]);draw()};
  /* жесты: тянуть — крутить, два пальца или колесо — ближе, короткое нажатие — выбрать поверхность */
  const pt=new Map();let moved=0,gap=0;
  const zoom=k=>{if(view.mode==='top')view.dist=clamp(view.dist*k,.35,1.8);else view.fov=clamp(view.fov*k,30,85);draw()};
@@ -89,8 +92,8 @@ export function create(canvas,onPick){
   moved+=Math.abs(dx)+Math.abs(dy);if(moved<6)return;if(view.mode==='top'){view.th-=dx*.008;view.ph=clamp(view.ph-dy*.006,.08,1.5)}else{view.yaw-=dx*.005;view.pitch=clamp(view.pitch+dy*.004,-1.1,1.1)}draw()});
  const up=e=>{if(!pt.delete(e.pointerId))return;gap=0;if(e.type==='pointerup'&&moved<6&&!pt.size){const r=canvas.getBoundingClientRect(),q=new Raycaster();place();q.setFromCamera(new Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const ob=[];root.children.forEach(c=>{if(c.visible)c.isGroup?ob.push(...c.children):ob.push(c)});const hit=q.intersectObjects(ob.filter(o=>o.isMesh),false).find(h=>h.object.userData.sel!==undefined);if(hit)onPick(hit.object.userData.sel)}};
  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
- canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+ canvas.addEventListener('wheel',e=>{if(inline&&!e.ctrlKey)return;e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
  canvas.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();if(view.mode==='top'){view.th+=k[0]*.12;view.ph=clamp(view.ph+k[1]*.08,.08,1.5)}else{view.yaw+=k[0]*.12;view.pitch=clamp(view.pitch-k[1]*.08,-1.1,1.1)}draw()}else if(e.key==='+'||e.key==='=')zoom(.9);else if(e.key==='-')zoom(1.1)});
  new ResizeObserver(resize).observe(canvas);
  const shot=()=>new Promise(r=>{const l=line&&line.visible;if(line)line.visible=false;place();if(line)line.visible=false;sc.background=new Color('#0c2333');gl.render(sc,cam);canvas.toBlob(b=>{sc.background=null;if(line)line.visible=l;draw();r(b)},'image/jpeg',.92)});
- return{set,select,mode,resize,shot,view,draw}}
+ return{set,select,embed,face:face3,mode,resize,shot,view,draw}}

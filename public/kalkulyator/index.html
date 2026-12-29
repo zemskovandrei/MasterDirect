@@ -296,8 +296,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
 
 <script>
 {
-/* Контакты: wa — номер WhatsApp цифрами (995XXXXXXXXX), tg — ник Telegram без @ */
-const CFG={wa:'',tg:'',site:'/masters'};
+/* Контакты: wa — номер WhatsApp цифрами (995XXXXXXXXX), tg — ник Telegram без @ или номер с + */
+const CFG={wa:'995557606495',tg:'+995557606495',site:'/masters'};
 const DEF={L:4,W:3,H:2.7,dn:1,dw:0.9,dh:2.05,wn:1,ww:1.5,wh:1.4};
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -790,7 +790,7 @@ $('lead').addEventListener('submit',e=>{e.preventDefault();
  $('leadTxt').textContent=t;
  let b='';
  if(CFG.wa)b+=`<a class="btn" href="https://wa.me/${esc(CFG.wa)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Отправить в WhatsApp</a>`;
- if(CFG.tg)b+=`<a class="btn alt" href="https://t.me/${esc(CFG.tg)}" target="_blank" rel="noopener">Открыть Telegram</a>`;
+ if(CFG.tg)b+=`<a class="btn alt" href="https://t.me/${esc(CFG.tg)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">Отправить в Telegram</a>`;
  if($('l-master').checked)b+=`<a class="btn acc" href="${esc(CFG.site)}">Найти мастера на MASTERDIRECT</a>`;
  b+=`<button class="btn alt" type="button" id="leadCopy">Скопировать заявку</button>`;
  $('leadBtns').innerHTML=b;$('leadOut').hidden=false;

@@ -114,6 +114,15 @@ ul.items b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .chip{font:500 13px Inter,sans-serif;min-height:30px;min-width:38px;padding:0 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .chip.on{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.wh{margin:0 0 8px;font:700 18px Manrope,sans-serif}
+.wcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.wcard{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+.wcard b{color:var(--ink);font-size:14px}
+.wcard svg{width:100%;height:150px}
+.wcard strong{font:800 20px Manrope,sans-serif;color:var(--acc)}
+.tips{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px}
+.tips summary{cursor:pointer;font-weight:600;min-height:28px}
+.tips li{margin:6px 0}
 #toast{min-height:1.4em;font-size:14px;color:var(--brandHi);margin:0;font-weight:600}
 .sec{padding-top:clamp(24px,3.5vw,40px)}
 .sec .card{padding:clamp(18px,2.6vw,32px)}
@@ -226,6 +235,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
       <div class="mainlbl" id="mainlbl"></div>
     </div>
     <p class="how" id="how"></p>
+    <div id="wallPlan" hidden><p class="wh">Рекомендуемая раскладка по стенам</p><div class="wcards" id="wcards"></div></div>
+    <details class="tips" id="tips" hidden><summary>Что проверить до укладки на стены</summary><ul>
+      <li>Ширину и высоту каждой стены измерьте в трёх местах, а углы проверьте лазером: на заваленной стене крайняя плитка уйдёт клином.</li>
+      <li>Высоту считайте от чистового пола, а не от бетона.</li>
+      <li>Отметьте на схеме выводы воды и розетки. Отверстие лучше на шве или в середине плитки, не у самого края.</li>
+      <li>Разметьте на стене центр, линию ряда и швы. Начинайте со стены напротив входа, от центра к углам.</li>
+      <li>Если у плитки есть рисунок, разложите её на полу и поверните стрелки на обороте в одну сторону.</li>
+    </ul></details>
     <div class="chk"><input id="withWork" type="checkbox" checked><label for="withWork">Добавить в смету и работу мастера</label></div>
     <div class="btns">
       <button class="btn" id="add">+ Добавить в смету</button>
@@ -331,16 +348,49 @@ const FLAY=[
 const TLAY=[['str','Прямая',10,'grid',0,0],['h2','Со смещением 1/2',12,'off',.5,0],['h3','Со смещением 1/3',12,'off',1/3,0],['diag','По диагонали',15,'grid',0,1],['her','Ёлочка',15,'her',0,1]];
 const FT=[['lam','Ламинат'],['spc','Кварцвинил SPC'],['pd','Паркетная доска'],['eng','Инженерная доска'],['par','Штучный паркет'],['mas','Массивная доска']];
 const rnd=i=>{const x=Math.sin(i*12.9898+7.13)*43758.5453;return x-Math.floor(x)};
+/* поштучная раскладка стен, всё в см: ряд от центра, узкая подрезка (меньше 1/3 плитки) нежелательна */
+const axis=(len,t,j)=>{if(len<=t+.05)return{s:[len],c:len,m:'one'};
+ const mk=n=>{const c=(len-n*t-(n-1)*j)/2-j;return c<.3?{s:Array(n).fill(t),c:t}:{s:[c].concat(Array(n).fill(t),[c]),c}};
+ const N=Math.floor((len+j)/(t+j)),A=mk(N),B=N>0?mk(N-1):A,r=B.c>A.c?B:A,k=B.c>A.c?N-1:N;r.m=k%2?'tile':'seam';return r};
+const rowsOf=(H,t,j)=>{const n=Math.floor((H+j)/(t+j)),top=H-n*(t+j);
+ if(n<1||top<.3)return{s:n<1?[H]:Array(n).fill(t),c:t,m:'floor'};
+ if(top>=t/3)return{s:Array(n).fill(t).concat(top),c:top,m:'floor'};
+ const x=axis(H,t,j);x.m='sym';x.low=n*t+(n-1)*j;x.n=n;x.strip=top;return x};
+const tileWallsOf=(r,v)=>{const q=!!TURN.tile,tw=q?v.b:v.a,th=q?v.a:v.b,j=v.j/10;if(!(Math.min(tw,th)>=2))throw 0;
+ const H=Math.min(r.H*100,v.hh>0?v.hh:1e9),d=v.t/10+.6,rows=rowsOf(H,th,j);
+ return[[2,'Стена 3, напротив входа',r.L*100],[1,'Стена 2',r.W*100-d],[3,'Стена 4',r.W*100-d],[0,'Стена 1, со входом',r.L*100-2*d]].map(([i,name,len])=>{
+  const cols=axis(len,tw,j),ops=[];
+  for(let k=0;k<r.dn;k++)if(k%4===i)ops.push([Math.min(30,Math.max(0,len-r.dw*100)),0,r.dw*100,r.dh*100]);
+  for(let k=0;k<r.wn;k++)if((k+1)%4===i)ops.push([Math.max(0,(len-r.ww*100)/2),90,r.ww*100,r.wh*100]);
+  let n=0,y=0;rows.s.forEach(h=>{let x=0;cols.s.forEach(w=>{if(!ops.some(o=>x>=o[0]-.1&&x+w<=o[0]+o[2]+.1&&y>=o[1]-.1&&y+h<=o[1]+o[3]+.1))n++;x+=w+j});y+=h+j});
+  return{name,len,H,cols,rows,ops,n,tw,th,j}})};
+const segT=s=>{const o=[];s.forEach(x=>{const q=f(x),l=o[o.length-1];if(l&&l[0]===q)l[1]++;else o.push([q,1])});return o.map(x=>x[1]>2?x[1]+'×'+x[0]:Array(x[1]).fill(x[0]).join(' + ')).join(' + ')};
+function wallCard(w){let g='',x=0,y=0;const bad=(X,Y,W,H)=>`<rect x="${X.toFixed(1)}" y="${Y.toFixed(1)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}" fill="#ff6b5e" fill-opacity=".6"/>`;
+ w.cols.s.forEach((c,i)=>{if(w.cols.s.length>1&&c<w.tw/3)g+=bad(x,0,c,w.H);x+=c+w.j;if(i<w.cols.s.length-1)g+=`<path d="M${x.toFixed(1)} 0V${w.H}"/>`});
+ w.rows.s.forEach((h,i)=>{if(w.rows.s.length>1&&h<w.th/3)g+=bad(0,w.H-y-h,w.len,h);y+=h+w.j;if(i<w.rows.s.length-1)g+=`<path d="M0 ${(w.H-y).toFixed(1)}H${w.len}"/>`});
+ w.ops.forEach(o=>{const t=Math.max(0,w.H-o[1]-o[3]),b=w.H-o[1];if(b>t)g+=`<rect x="${o[0]}" y="${t}" width="${Math.min(o[2],w.len)}" height="${b-t}" fill="var(--panel)" stroke="var(--ink)"/>`});
+ return`<div class="wcard"><b>${w.name}</b><svg viewBox="-2 -2 ${w.len+4} ${w.H+4}" role="img" aria-label="${w.name}: ${w.n} плиток"><rect width="${w.len}" height="${w.H}" fill="var(--fill)"/><g fill="none" stroke="#8fb4c8" stroke-width="1.5">${g}</g><path d="M${w.len/2} 0V${w.H}" stroke="var(--brand)" stroke-width="1.5" stroke-dasharray="6 5"/><rect width="${w.len}" height="${w.H}" fill="none" stroke="var(--ink)" stroke-width="3"/></svg><strong>${w.n} шт</strong><span>По ширине: ${segT(w.cols.s)} см</span><span>По высоте: ${segT(w.rows.s)} см</span></div>`}
+function tileWalls(g,v,wp){
+ const per=g.rooms.map(r=>tileWallsOf(r,v)),all=per.flat(),base=all.reduce((a,x)=>a+x.n,0),n=up(base*(1+wp/100)-1e-9),bx=up(n/v.box);
+ const S=g.rooms.reduce((a,r)=>{const x=g1(r),H=Math.min(r.H,v.hh>0?v.hh/100:1e9),op=r.dn*r.dw*Math.min(r.dh,H)+r.wn*r.ww*Math.max(0,Math.min(r.wh,H-.9));return a+Math.max(0,x.P*H-op)},0);
+ const glue=S*v.nt,am=v.a*10,bm=v.b*10,gr=S*(am+bm)/(am*bm)*v.t*v.j*1.6,area=up(S*(1+wp/100)/(v.a*v.b/1e4));
+ const tw=TURN.tile?v.b:v.a,th=TURN.tile?v.a:v.b,lowR=all.map(w=>w.rows).find(x=>x.low),nar=all.some(w=>(w.cols.s.length>1&&w.cols.c<w.tw/3)||(w.rows.s.length>1&&w.rows.c<w.th/3));
+ const tip=lowR?` Если вести целыми рядами от пола, сверху останется полоска ${f(lowR.strip)} см, поэтому ряды сдвинуты: подрезка сверху и снизу. Другой вариант — опустить потолок до ${f(lowR.low)} см, тогда целых рядов ${lowR.n}: впишите эту высоту в «Высоту облицовки».`:'';
+ return{big:n,u:'шт',lbl:`плиток ${v.a}×${v.b} см на ${f(S)} м² стен, посчитано поштучно`,
+  it:[['Плитка '+v.a+'×'+v.b,bx,'кор.'],['Плиточный клей, '+f(v.gb)+' кг',up(glue/(v.gb||25)),'меш.'],['Затирка, '+f(v.grb)+' кг',up(gr/(v.grb||2)),'уп.']],
+  how:`По раскладке ${base} шт + ${f(wp)}% на бой и замену = ${n} шт (по площади вышло бы ${area}). Плитка ${tw>th?'горизонтально':tw<th?'вертикально':'квадратная'}${tw!==th?', сменить можно кнопкой «Повернуть 90°»':''}. Каждая подрезка считается отдельной плиткой. На каждой стене выбран центр по шву или по плитке — где крайняя подрезка шире.${tip}${nar?' Красным отмечена подрезка уже трети плитки: попробуйте «Повернуть 90°» или другой размер.':''} Место двери и окна на схеме условное. Клей ${f(glue,0)} кг, затирка ${f(gr)} кг.`,
+  S,pic:{mode:'wall',kind:'grid',off:0,rot:0,L:v.a/100,W:v.b/100},walls:per.length===1?per[0]:null}}
 const MKO=[['a','Авто (по слою)'],['6','6 мм'],['10','10 мм'],['0','Без маяков']];
 const C={
  tile:{name:'Плитка',fields:[
   {id:'surf',l:'Где кладём',o:[['floor','Пол'],['wall','Стены']],v:'floor'},
   {id:'a',l:'Плитка, длина',u:'см',v:60},{id:'b',l:'Плитка, ширина',u:'см',v:60},
   {id:'lay',l:'Раскладка',o:TLAY.map(x=>[x[0],x[1]+' (+'+x[2]+'%)']),v:'str'},{id:'wz',l:'Свой запас (0 — авто)',u:'%',v:0},
+  {id:'hh',l:'Высота облицовки (0 — до потолка)',u:'см',v:0,s:0.1,when:v=>v.surf==='wall'&&v.lay==='str'},
   {id:'box',l:'Плиток в коробке',u:'шт',v:4},{id:'nt',l:'Зуб гребёнки',o:[['3.5','6 мм'],['4.5','8 мм'],['5.5','10 мм'],['6.5','12 мм']],v:'5.5'},
   {id:'j',l:'Ширина шва',u:'мм',v:2},{id:'t',l:'Толщина плитки',u:'мм',v:9},
   {id:'gb',l:'Клей, мешок',u:'кг',v:25,dl:[5,20,25]},{id:'grb',l:'Затирка, упаковка',u:'кг',v:2,dl:[1,2,5]}],
-  run(g,v){const ly=TLAY.find(x=>x[0]===v.lay)||TLAY[0],w=(v.wz>0?v.wz:ly[2])/100,S=v.surf==='wall'?g.Aw:g.A,ta=v.a*v.b/1e4,n=up(S*(1+w)/ta),bx=up(n/v.box),glue=S*v.nt,am=v.a*10,bm=v.b*10,gr=S*(am+bm)/(am*bm)*v.t*v.j*1.6;
+  run(g,v){const ly=TLAY.find(x=>x[0]===v.lay)||TLAY[0];if(v.surf==='wall'&&v.lay==='str')return tileWalls(g,v,v.wz>0?v.wz:ly[2]);const w=(v.wz>0?v.wz:ly[2])/100,S=v.surf==='wall'?g.Aw:g.A,ta=v.a*v.b/1e4,n=up(S*(1+w)/ta),bx=up(n/v.box),glue=S*v.nt,am=v.a*10,bm=v.b*10,gr=S*(am+bm)/(am*bm)*v.t*v.j*1.6;
    return{big:n,u:'шт',lbl:`плиток ${v.a}×${v.b} см на ${f(S)} м² ${v.surf==='wall'?'стен':'пола'}`,
    it:[['Плитка '+v.a+'×'+v.b,bx,'кор.'],['Плиточный клей, '+f(v.gb)+' кг',up(glue/(v.gb||25)),'меш.'],['Затирка, '+f(v.grb)+' кг',up(gr/(v.grb||2)),'уп.']],
    how:`${ly[1]}: ${f(S)} м² × ${f(1+w,2)} запас ÷ ${f(ta,3)} м² плитки = ${n} шт. Клей ${f(glue,0)} кг (≈${v.nt} кг/м² для гребёнки), затирка ${f(gr)} кг по формуле (A+B)/(A×B)×толщина×шов×1,6.`,
@@ -430,22 +480,24 @@ $('delRoom').addEventListener('click',()=>{if(ROOMS.length<2||ri==='all')return;
 function renderParams(){
  const c=C[cur];$('plabel').textContent=c.name;
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.k===cur));
- $('params').innerHTML=c.fields.map(fl=>{const id='p-'+cur+'-'+fl.id,v=V[cur][fl.id];
+ $('params').innerHTML=c.fields.filter(fl=>!fl.when||fl.when(V[cur])).map(fl=>{const id='p-'+cur+'-'+fl.id,v=V[cur][fl.id];
   return `<div><label for="${id}">${fl.l}</label><div class="in">${fl.o?`<select id="${id}" data-f="${fl.id}">${fl.o.map(o=>`<option value="${o[0]}"${o[0]==v?' selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="${id}" data-f="${fl.id}" type="number" min="0" step="${fl.s||1}" inputmode="decimal" value="${esc(v)}"${fl.dl?` list="dl-${id}"`:''}><span>${fl.u}</span>${fl.dl?`<datalist id="dl-${id}">${fl.dl.map(x=>`<option value="${x}">`).join('')}</datalist>`:''}`}</div>${fl.dl?`<div class="chips">${fl.dl.map(x=>`<button type="button" class="chip${+v===x?' on':''}" data-set="${id}" data-v="${x}">${f(x)}</button>`).join('')}</div>`:''}</div>`}).join('');
  $('params').querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{const e=$(c.dataset.set);e.value=c.dataset.v;e.dispatchEvent(new Event('input'));c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c))}));
- $('params').querySelectorAll('[data-f]').forEach(e=>e.addEventListener('input',()=>{const fl=e.dataset.f;V[cur][fl]=e.tagName==='SELECT'?e.value:(parseFloat(e.value)||0);sv('rk-vals',V);calc()}));
+ $('params').querySelectorAll('[data-f]').forEach(e=>e.addEventListener('input',()=>{const fl=e.dataset.f;V[cur][fl]=e.tagName==='SELECT'?e.value:(parseFloat(e.value)||0);sv('rk-vals',V);if(cur==='tile'&&(fl==='surf'||fl==='lay')){const id=e.id;renderParams();$(id).focus()}calc()}));
 }
 
 function calc(){
  const g=geo(),v={};for(const fl of C[cur].fields){const x=V[cur][fl.id];v[fl.id]=fl.o?x:+x}
  let r;try{r=C[cur].run(g,v)}catch(e){r=null}
  const bad=!r||!isFinite(parseFloat(String(r.big).replace(',','.').replace(/\s/g,'')))||g.A<=0;
- if(bad){$('big').textContent='—';$('items').innerHTML='';$('mainlbl').textContent='Введите размеры комнаты больше нуля';$('how').textContent='';last=null;draw();return}
+ if(bad){$('big').textContent='—';$('items').innerHTML='';$('mainlbl').textContent='Введите размеры комнаты больше нуля';$('how').textContent='';$('wallPlan').hidden=$('tips').hidden=true;last=null;draw();return}
  last=r;
  $('big').innerHTML=`${esc(r.big)}<small>${esc(r.u)}</small>`;
  $('mainlbl').textContent=r.lbl;
  $('items').innerHTML=r.it.map(i=>`<li><span>${esc(i[0])}</span><b>${f(i[1],0)} ${esc(i[2])}</b></li>`).join('');
  $('how').textContent=r.how;
+ $('wallPlan').hidden=!r.walls;$('wcards').innerHTML=r.walls?r.walls.map(wallCard).join(''):'';
+ $('tips').hidden=!(cur==='tile'&&v.surf==='wall');
  draw();
 }
 
@@ -713,7 +765,7 @@ $('tBest').onclick=()=>last&&moveTo(near(best(base()),base()));
 $('tDoor').onclick=()=>{if(!last)return;const x=doorX(R,0)+R.dw/2;moveTo(near(slant(pat())?axisTo(R,x,null):[x,getO(R)[1]],R))};
 $('tAxis').onclick=()=>{if(!last)return;const u=surf(R);moveTo(near(axisTo(R,u.L/2,u.W/2),R))};
 $('tZero').onclick=()=>last&&moveTo(near([0,0],base()));
-$('tTurn').onclick=()=>{TURN[cur]=!TURN[cur];saveO();draw()};
+$('tTurn').onclick=()=>{TURN[cur]=!TURN[cur];saveO();cur==='tile'?calc():draw()};
 $('tCut').onclick=()=>{showCuts=!showCuts;draw()};
 $('tUni').onclick=()=>{UNI=!UNI;saveO();draw()};
 $('tPack').onclick=()=>{ROOMS.forEach(r=>delete r.mv);saveO();draw()};
@@ -760,7 +812,7 @@ $('tPlay').onclick=tour;
 const ro=new ResizeObserver(draw);ro.observe(cvs);
 
 const WORK={tile:'Укладка плитки',lam:'Укладка покрытия',paint:'Покраска',wp:'Поклейка обоев',pl:'Штукатурка',scr:'Устройство стяжки'};
-function workRow(){const g=geo(),v=V[cur],S=cur==='tile'?(v.surf==='wall'?g.Aw:g.A):cur==='lam'||cur==='scr'?g.A:cur==='wp'?g.Aw:g.Aw+(+v.ceil?g.A:0);return[WORK[cur]+(cur==='tile'?(v.surf==='wall'?', стены':', пол'):''),Math.round(S*100)/100,'м²']}
+function workRow(){const g=geo(),v=V[cur],S=cur==='tile'?(v.surf==='wall'?(last&&last.S!=null?last.S:g.Aw):g.A):cur==='lam'||cur==='scr'?g.A:cur==='wp'?g.Aw:g.Aw+(+v.ceil?g.A:0);return[WORK[cur]+(cur==='tile'?(v.surf==='wall'?', стены':', пол'):''),Math.round(S*100)/100,'м²']}
 const qty=r=>f(r.q,r.k==='w'?2:0)+' '+r.u;
 function renderSM(){
  const sum=k=>SM.filter(r=>(r.k==='w')===k).reduce((a,r)=>a+r.q*(r.p||0),0),M=sum(false),K=sum(true);

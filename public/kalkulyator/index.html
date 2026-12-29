@@ -123,6 +123,9 @@ ul.items b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tips{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px}
 .tips summary{cursor:pointer;font-weight:600;min-height:28px}
 .tips li{margin:6px 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:14px}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--on)}
 .prs{border-top:1px solid var(--line);padding-top:12px}
 .prs>p{margin:2px 0 8px;font-size:14px;color:var(--mute)}
 .prs .chip{min-height:42px;padding:0 14px;font-size:15px}
@@ -237,7 +240,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
 
 <header class="hero pad"><div class="wrap">
   <h1>Калькулятор материалов для ремонта</h1>
-  <p class="lede">Сколько купить плитки, ламината, краски и смесей — с запасом на подрезку и реальным расходом. Подвигайте раскладку на плане, проверьте подрезку, соберите смету и найдите мастера.</p>
+  <p class="lede">Сколько купить плитки, ламината, краски и смесей — с запасом на подрезку и реальным расходом. Введите размеры комнаты или просто площадь квартиры, посмотрите в 3D, соберите смету и найдите мастера.</p>
   <div class="tabs" id="tabs" role="tablist"></div>
 </div></header>
 
@@ -248,6 +251,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
     <fieldset>
       <legend id="rlabel">Размеры комнаты</legend>
       <div id="allSum" hidden></div>
+      <div class="seg" id="sqSw" role="group" aria-label="Как считать"><button type="button" data-sq="0">По размерам</button><button type="button" data-sq="1">По площади</button></div>
+      <div class="grid" id="sqForm" hidden>
+        <div style="grid-column:1/-1"><label for="q-S">Общая площадь пола</label><div class="in"><input id="q-S" type="number" step="0.1" min="0" inputmode="decimal"><span>м²</span></div><div class="chips" id="q-c"></div></div>
+        <div><label for="q-n">Сколько помещений</label><div class="in"><input id="q-n" type="number" step="1" min="1" max="30" inputmode="numeric"><span>шт</span></div></div>
+        <div><label for="q-H">Высота потолка</label><div class="in"><input id="q-H" type="number" step="0.01" min="0" inputmode="decimal"><span>м</span></div></div>
+        <p class="note" style="grid-column:1/-1;margin:0">Помещения — это комнаты, кухня, санузел и коридор. Пол и стяжка считаются точно по площади, а стены, плинтус и маяки примерно: форма комнат неизвестна.</p>
+        <div style="grid-column:1/-1"><button class="linkbtn" id="delRoom2" type="button">Удалить</button></div>
+      </div>
       <div class="grid" id="roomForm">
         <div style="grid-column:1/-1"><label for="r-name">Название комнаты</label><div class="in"><input id="r-name" maxlength="30"></div></div>
         <div><label for="r-L">Длина</label><div class="in"><input id="r-L" type="number" step="0.01" min="0" inputmode="decimal"><span>м</span></div></div>
@@ -414,14 +425,17 @@ const up=Math.ceil;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* выступы, ниши, колонны: r.pr=[{t,wall,w,d,h,off,y}] в метрах; h=0 — до потолка. Стены на плане: 0 низ (дверь), 1 справа, 2 верх, 3 слева */
 const PT={out:'Выступ',nic:'Ниша',col:'Колонна'};
-const prs=(r,cap)=>(r.pr||[]).map((p,i)=>{const top=Math.min(r.H,cap||1e9),col=p.t==='col',len=col||p.wall%2===0?r.L:r.W,dep=col||p.wall%2===0?r.W:r.L,w=Math.min(p.w,len),d=p.t==='nic'?p.d:Math.min(p.d,dep),off=Math.min(Math.max(0,p.off||0),len-w),
+/* комната «по площади»: r.sq={S,n}. Для расчёта делится на n одинаковых помещений 1,3:1 с дверью и окном */
+const virt=r=>{const n=Math.max(1,Math.min(30,Math.round(r.sq.n)||1)),a=r.sq.S/n,L=Math.sqrt(a*1.3);return Array.from({length:n},()=>({name:r.name,L,W:L?a/L:0,H:r.H,dn:1,dw:r.dw,dh:r.dh,wn:1,ww:r.ww,wh:r.wh}))};
+const parts=rs=>rs.flatMap(r=>r.sq?virt(r):[r]);
+const prs=(r,cap)=>(r.sq?[]:r.pr||[]).map((p,i)=>{const top=Math.min(r.H,cap||1e9),col=p.t==='col',len=col||p.wall%2===0?r.L:r.W,dep=col||p.wall%2===0?r.W:r.L,w=Math.min(p.w,len),d=p.t==='nic'?p.d:Math.min(p.d,dep),off=Math.min(Math.max(0,p.off||0),len-w),
  y=Math.min(Math.max(0,p.y||0),Math.max(0,r.W-d)),full=!(p.h>0)||p.h>=r.H-.001,h=Math.min(full?r.H:p.h,top),lid=!full&&p.h<top-.001?w*d:0;
  const sd=p.t==='nic'?2:(off>.01)+(off+w<len-.01);
  const R4=col?[off,y,w,d]:p.wall===0?[off,p.t==='nic'?r.W:r.W-d,w,d]:p.wall===2?[off,p.t==='nic'?-d:0,w,d]:p.wall===1?[p.t==='nic'?r.L:r.L-d,off,d,w]:[p.t==='nic'?-d:0,off,d,w];
  return{t:p.t,wall:p.wall,i,w,d,h,off,y,full,lid,sd,len,box:R4,ok:w>0&&d>0}}).filter(p=>p.ok);
 const ext=(r,cap)=>{const e={A:0,C:0,P:0,S:0};prs(r,cap).forEach(p=>{const q=p.w*p.d,k=p.t==='nic'?1:-1,dp=p.t==='col'?2*(p.w+p.d):p.t==='nic'?2*p.d:(p.sd-1)*2*p.d;e.A+=k*q;if(p.full)e.C+=k*q;e.P+=dp;e.S+=dp*p.h+p.lid});return e};
 const g1=r=>{const e=ext(r),P0=2*(r.L+r.W),A0=r.L*r.W,op=r.dn*r.dw*r.dh+r.wn*r.ww*r.wh;return{P:Math.max(0,P0+e.P),A:Math.max(0,A0+e.A),C:Math.max(0,A0+e.C),op,Aw:Math.max(0,P0*r.H+e.S-op),doorW:r.dn*r.dw,winW:r.wn*r.ww,H:r.H}};
-const geo=()=>{const rs=ri==='all'?ROOMS:[R],g={P:0,A:0,C:0,op:0,Aw:0,doorW:0,winW:0,H:0,rooms:rs};rs.forEach(r=>{const x=g1(r);for(const k in x){if(k==='H')g.H=Math.max(g.H,x.H);else g[k]+=x[k]}});return g};
+const geo=(list)=>{const rs=parts(list||(ri==='all'?ROOMS:[R])),g={P:0,A:0,C:0,op:0,Aw:0,doorW:0,winW:0,H:0,rooms:rs};rs.forEach(r=>{const x=g1(r);for(const k in x){if(k==='H')g.H=Math.max(g.H,x.H);else g[k]+=x[k]}});return g};
 const IC={
  tile:'<rect x="3" y="3" width="10" height="10" rx="1.5"/><rect x="15" y="3" width="10" height="10" rx="1.5"/><rect x="3" y="15" width="10" height="10" rx="1.5"/><rect x="15" y="15" width="10" height="10" rx="1.5"/>',
  lam:'<rect x="3" y="4" width="22" height="5" rx="1"/><rect x="3" y="11.5" width="22" height="5" rx="1"/><rect x="3" y="19" width="22" height="5" rx="1"/><path d="M11 4v5M18 11.5v5M8 19v5"/>',
@@ -597,7 +611,7 @@ const SHT={tile:['Плитка из магазина','плитку','SAFFIRE PE
 /* выбранный товар: общий (TL) или свой у стены (r.wv[материал][стена]) */
 const TL=Object.assign({floor:{},wall:{}},ld('rk-tile')||{}),tkey=()=>cur==='tile'?V.tile.surf:cur,mainT=()=>TL[tkey()]||{};
 const wallable=()=>cur==='tile'?V.tile.surf==='wall':cur==='paint'||cur==='wp';
-const ov=(r,k,i)=>((r.wv||{})[k]||{})[i]||null;
+const ov=(r,k,i)=>r.sq?null:((r.wv||{})[k]||{})[i]||null;
 const own=()=>ri!=='all'&&wallable()?ov(R,cur,wallI):null,curT=()=>own()||mainT();
 const OWNF={tile:['a','b','box'],paint:['can']};
 const pget=id=>{const o=own();return o&&(OWNF[cur]||[]).includes(id)&&o[id]!==undefined?o[id]:V[cur][id]};
@@ -640,7 +654,20 @@ $('tabs').innerHTML=Object.keys(C).map(k=>`<button class="tab" role="tab" data-k
 const RK=['L','W','H','dn','dw','dh','wn','ww','wh'];
 RK.forEach(k=>{const e=$('r-'+k);e.addEventListener('input',()=>{const x=parseFloat(e.value);R[k]=isFinite(x)&&x>=0?x:0;saveRooms();calc()})});
 $('r-name').addEventListener('input',()=>{R.name=$('r-name').value.slice(0,30);saveRooms();renderRooms(true)});
-function fillRoom(){RK.forEach(k=>$('r-'+k).value=R[k]);$('r-name').value=R.name||'';renderPr()}
+function fillRoom(){RK.forEach(k=>$('r-'+k).value=R[k]);$('r-name').value=R.name||'';renderPr();if(R.sq){$('q-S').value=Math.round(R.sq.S*100)/100;$('q-n').value=R.sq.n;$('q-H').value=R.H;sqChips()}}
+const autoN=S=>S<=18?1:S<=30?2:S<=45?3:S<=65?4:S<=85?5:Math.min(30,Math.round(S/16));
+const sqFit=()=>{R.L=Math.sqrt(R.sq.S*1.3);R.W=R.L?R.sq.S/R.L:0};
+const sqChips=()=>$('q-c').innerHTML=[30,40,50,60,80,100].map(x=>`<button type="button" class="chip${x===R.sq.S?' on':''}" data-s="${x}">${x}</button>`).join('');
+function setS(S,typed){R.sq.S=S;if(!R.sq.nu){R.sq.n=autoN(S);$('q-n').value=R.sq.n}if(!typed)$('q-S').value=S;sqFit();sqChips();saveRooms();calc()}
+$('q-S').addEventListener('input',()=>{const x=parseFloat($('q-S').value);setS(isFinite(x)&&x>=0?Math.min(x,5000):0,1)});
+$('q-c').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setS(+b.dataset.s)});
+$('q-n').addEventListener('input',()=>{const x=parseInt($('q-n').value,10);R.sq.nu=x>0;R.sq.n=x>0?Math.min(30,x):autoN(R.sq.S);saveRooms();calc()});
+$('q-H').addEventListener('input',()=>{const x=parseFloat($('q-H').value);R.H=isFinite(x)&&x>=0?x:0;saveRooms();calc()});
+$('delRoom2').addEventListener('click',()=>$('delRoom').click());
+$('sqSw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||ri==='all'||(b.dataset.sq==='1')===!!R.sq)return;touring=0;title=null;
+ if(R.sq){[R.L,R.W]=R.sq.o;if(R.sq.nm)R.name=R.sq.nm;delete R.sq}
+ else{const S=Math.round(R.L*R.W*10)/10,def=/^Комната \d+$/.test(R.name||'');R.sq={S,n:autoN(S),o:[R.L,R.W],nm:def?R.name:''};if(def)R.name=ROOMS.some(r=>r!==R&&r.name==='Квартира')?'Помещение '+(ri+1):'Квартира';sqFit()}
+ saveRooms();renderRooms();refresh();if(R.sq){$('q-S').focus();$('q-S').select()}});
 const WN=['1 — с дверью, внизу плана','2 — справа на плане','3 — напротив, вверху','4 — слева на плане'];
 function renderPr(){
  $('prList').innerHTML=(R.pr||[]).map((p,i)=>{const id=k=>`pr-${i}-${k}`,num=(k,l)=>`<div><label for="${id(k)}">${l}</label><div class="in"><input id="${id(k)}" data-i="${i}" data-p="${k}" type="number" min="0" step="1" inputmode="decimal" value="${Math.round((p[k]||0)*1000)/10}"><span>см</span></div></div>`,col=p.t==='col';
@@ -652,10 +679,10 @@ function renderRooms(keepForm){
  const all=ri==='all';
  $('rooms').innerHTML=ROOMS.map((r,i)=>`<button class="room" role="tab" data-r="${i}" aria-selected="${ri===i}">${esc(r.name||('Комната '+(i+1)))}</button>`).join('')+`<button class="room add" type="button" data-r="add">+ Комната</button>`+(ROOMS.length>1?`<button class="room all" role="tab" data-r="all" aria-selected="${all}">Все комнаты (${ROOMS.length})</button>`:'');
  if(keepForm)return;
- $('roomForm').hidden=all;$('allSum').hidden=!all;
- $('rlabel').textContent=all?'Вся квартира':'Размеры комнаты';
- $('delRoom').hidden=ROOMS.length<2;
- if(all){let tA=0,tW=0;const rows=ROOMS.map(r=>{const x=g1(r);tA+=x.A;tW+=x.Aw;return`<tr><td>${esc(r.name)}</td><td class="n">${f(x.A)}</td><td class="n">${f(x.Aw)}</td></tr>`}).join('');
+ const sq=!all&&!!R.sq;$('sqSw').hidden=all;$('sqForm').hidden=!sq;$('sqSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.sq==='1')===sq));$('roomForm').hidden=all||sq;$('allSum').hidden=!all;
+ $('rlabel').textContent=all?'Все помещения':sq?'Квартира по площади':'Размеры комнаты';
+ $('delRoom').hidden=$('delRoom2').hidden=ROOMS.length<2;
+ if(all){let tA=0,tW=0;const rows=ROOMS.map(r=>{const x=geo([r]);tA+=x.A;tW+=x.Aw;return`<tr><td>${esc(r.name)}</td><td class="n">${f(x.A)}</td><td class="n">${f(x.Aw)}</td></tr>`}).join('');
   $('allSum').innerHTML=`<div class="scroll"><table><thead><tr><th>Комната</th><th class="n">Пол, м²</th><th class="n">Стены, м²</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Всего</td><td class="n">${f(tA)}</td><td class="n">${f(tW)}</td></tr></tfoot></table></div><p class="hint">Материал считается на все комнаты сразу, запас общий. Чтобы изменить размеры, выберите комнату.</p>`}
  else fillRoom();
 }
@@ -694,7 +721,7 @@ function calc(){
  $('big').innerHTML=`${esc(r.big)}<small>${esc(r.u)}</small>`;
  $('mainlbl').textContent=r.lbl;
  $('items').innerHTML=r.it.map(i=>`<li><span>${esc(i[0])}</span><b>${f(i[1],0)} ${esc(i[2])}</b></li>`).join('');
- $('how').textContent=r.how;
+ const sqs=(ri==='all'?ROOMS:[R]).filter(x=>x.sq);$('how').textContent=r.how+(sqs.length&&sqs.some(x=>x.sq.n>1)?` Разбивка условная: ${sqs.map(x=>x.sq.n+' помещ. по ≈'+f(x.sq.S/x.sq.n)+' м²').join('; ')}, поэтому ${cur==='scr'?'маяки и лента':cur==='lam'?'плинтус':'стены'} посчитаны примерно.`:'');
  $('wallPlan').hidden=!r.walls;$('wcards').innerHTML=r.walls?r.walls.map(w=>wallCard(w,(r.pt||[]).filter(x=>x.p.wall===w.i&&x.p.t!=='col'))).join('')+(r.pt||[]).map(x=>`<div class="wcard"><b>${prName(x.p)}</b><strong>+${x.n} шт</strong><span>${prSize(x.p)}</span></div>`).join(''):'';
  $('tips').hidden=!(cur==='tile'&&v.surf==='wall');
  draw();
@@ -925,7 +952,8 @@ function draw(){
   cx.strokeStyle='rgba(7,26,40,.55)';cx.lineWidth=1.5;cx.setLineDash([5,4]);
   doors.forEach(d=>{cx.beginPath();cx.moveTo(d[0],y+h);cx.lineTo(d[0],y+h-Math.min(h*.3,.7*k));cx.stroke()});cx.setLineDash([]);
   if(p.pat==='screed')pill('слой '+V.scr.t+' мм',x+w/2,y+h*.3,GOLD);
-  if(cam.z===1){pill(f(R.L,2)+' м',x+w/2,y-t-10);pill(f(R.W,2)+' м',Math.max(30,x-t),y+h*.25)}
+  if(cam.z===1&&R.sq)pill(f(R.sq.S)+' м², план условный',x+w/2,y-t-10);
+  else if(cam.z===1){pill(f(R.L,2)+' м',x+w/2,y-t-10);pill(f(R.W,2)+' м',Math.max(30,x-t),y+h*.25)}
  }else{
   const u=surf(R),b=fit(u.L,u.W,26,32),k=b.k,w=u.L*k,h=u.W*k,x=b.x,y=b.y,i=wallI;draw.k=k;
   walls(x,y,w,h,6);paintSurf(u,x,y,k);marks(u,x,y,k,true);
@@ -956,9 +984,10 @@ function info(){
  $('tBest').hidden=$('tCut').hidden=!(str||sl);$('tDoor').hidden=!((str&&P.kind==='grid'||sym&&!(sp&&sp.i))&&!all&&p.mode==='floor'&&R.dn>0);$('tDoor').textContent=str?'Шов по центру двери':sp?'Ось по центру двери':'Угол плитки по двери';
  $('tAxis').hidden=!sym||all;$('tAxis').textContent=sp?'Ось по центру':'Узор по центру';$('tZero').hidden=!p.kind&&!p.pat||p.pat==='paint'||all&&p.mode==='wall';
  $('tTurn').hidden=!p.kind||all&&p.mode==='wall';$('tUni').hidden=!(p.kind&&ROOMS.length>1&&p.mode==='floor');$('tUni').setAttribute('aria-pressed',uni());$('tCut').setAttribute('aria-pressed',showCuts);
- $('wallSel').hidden=all||p.mode!=='wall';if(is3())$('tCut').hidden=true;$('tPlay').hidden=is3();$('ownBar').hidden=$('wallSel').hidden||!wallable();$('tOwn').textContent=own()?`Стена ${wallI+1}: вернуть общий вид`:`Другой вид для стены ${wallI+1}`;$('wallSel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('own',!all&&wallable()&&!!ov(R,cur,i)));$('tPack').hidden=!(all&&ROOMS.some(r=>r.mv));
- const m=[];
- if(str){
+ $('wallSel').hidden=all||p.mode!=='wall';if(is3())$('tCut').hidden=true;$('tPlay').hidden=is3();$('ownBar').hidden=$('wallSel').hidden||!wallable()||!!R.sq;$('tOwn').textContent=own()?`Стена ${wallI+1}: вернуть общий вид`:`Другой вид для стены ${wallI+1}`;$('wallSel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('own',!all&&wallable()&&!!ov(R,cur,i)));$('tPack').hidden=!(all&&ROOMS.some(r=>r.mv));
+ const m=[],sq=(all?ROOMS:[R]).some(r=>r.sq);
+ if(sq)m.push([all?'У помещений по площади план условный':'План условный: известна только площадь. Для точной раскладки переключите на «По размерам»','']);
+ else if(str){
   const rs=all?ROOMS:[R];let bad=null;rs.forEach(r=>{const u=surf(r),c=cutsOf(u,P);[...c.a.map(v=>[v,P.L,1]),...c.b.map(v=>[v,P.W,0])].forEach(([v,q,e])=>{const g=grade(v,q,e);if(g&&(!bad||v/q<bad[0]/bad[1]))bad=[v,q,g,r.name]})});
   if(!bad)m.push(['Без подрезки: ряды целые у всех стен',MINT]);
   else m.push([`Самая узкая подрезка ${MM(bad[0])}${all?' ('+bad[3]+')':''}. `+(bad[2]===RED?'Слишком узкая, сдвиньте раскладку':bad[2]===GOLD?'Меньше трети, можно лучше':'Хорошая ширина'),bad[2]]);
@@ -1111,7 +1140,7 @@ function panel3(){
  $('d3n').textContent=fl?'Пол':`Стена ${sel3+1}`;$('d3g').textContent='Нажмите на стену или пол, чтобы выбрать';
  $('d3k').innerHTML=K.map(x=>`<button type="button" data-k="${x[0]}" aria-pressed="${x[0]===k}">${x[1]}</button>`).join('');
  ctx3(()=>{const a=look(cur),o=own(),nmv=label(curT());$('d3v').innerHTML=looks(cur).map(x=>`<button type="button" data-l="${x[0]}" aria-pressed="${x===a||x[0]===a[0]}" aria-label="${x[1]}" title="${x[1]}" style="background:${x[2]==='im'?`url(${x[6]}) center/cover`:`linear-gradient(135deg,${x[3]} 55%,${x[4]})`}"></button>`).join('');
-  $('d3cl').hidden=cur!=='paint';if(cur==='paint')$('d3c').value=a[3];$('d3o').hidden=fl;$('d3own').checked=!!o;if(nmv)$('d3g').textContent=nmv.slice(2)})}
+  $('d3cl').hidden=cur!=='paint';if(cur==='paint')$('d3c').value=a[3];$('d3o').hidden=fl||!!R.sq;$('d3own').checked=!!o;if(nmv)$('d3g').textContent=nmv.slice(2)})}
 /* 3D прямо на странице: вместо плана, пересобирается после изменений */
 let want3=true,key3='',tm3=0,load3p=null;try{want3=localStorage.getItem('rk-view')!=='plan'}catch(e){}
 const is3=()=>want3&&!!V3&&ri!=='all';
@@ -1170,7 +1199,7 @@ const toast=t=>{$('toast').textContent=t;clearTimeout(toast.h);toast.h=setTimeou
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;touring=0;title=null;wipe=1;cur=b.dataset.k;sv('rk-cur',cur);renderParams();renderLooks();calc()});
 $('add').addEventListener('click',()=>{if(tT)readName();if(!last)return;const put=(i,k)=>{const ex=SM.find(r=>r.n===i[0]&&r.u===i[2]);if(ex)ex.q+=i[1];else SM.push(Object.assign({n:i[0],q:i[1],u:i[2],p:0},k?{k}:i[3]?{l:i[3]}:{}))};last.it.forEach(i=>put(i));if($('withWork').checked)put(workRow(),'w');sv('rk-sm',SM);renderSM();toast('✓ Добавлено в смету: '+C[cur].name.toLowerCase()+(ri==='all'?', все комнаты':', '+R.name))});
-$('reset').addEventListener('click',()=>{if(ri==='all'){toast('Выберите комнату, чтобы сбросить её размеры');return}const nm=R.name;dropWv(R);Object.assign(R,DEF,{name:nm,pr:[],wv:{}});saveRooms();fillRoom();refresh()});
+$('reset').addEventListener('click',()=>{if(ri==='all'){toast('Выберите комнату, чтобы сбросить её размеры');return}const nm=R.name;dropWv(R);delete R.sq;Object.assign(R,DEF,{name:nm,pr:[],wv:{}});saveRooms();renderRooms();refresh()});
 $('clear').addEventListener('click',()=>{SM=[];sv('rk-sm',SM);renderSM()});
 $('copy').addEventListener('click',()=>{if(!SM.length){toast('Смета пустая');return}
  const t=SM.map(r=>`${r.n} — ${qty(r)}${r.p?` × ${f(r.p,2)} = ${f(r.q*r.p,2)} ₾`:''}`).join('\n')+`\nИтого: ${$('tot').textContent}`;

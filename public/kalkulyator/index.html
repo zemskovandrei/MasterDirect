@@ -150,6 +150,32 @@ ul.items b{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 #crop::backdrop{background:rgba(3,10,16,.8)}
 #crop h3{margin:0;font-size:20px}#crop p{margin:2px 0 10px;color:var(--mute);font-size:14px}
 #cropC{display:block;margin:0 auto 12px;touch-action:none;cursor:move}
+#t3d{display:inline-flex;align-items:center;gap:8px;background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}
+.bar#bar3d{justify-content:center!important}
+#d3{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:radial-gradient(90% 70% at 50% 38%,#1a4a64,#071a28);color:var(--ink);overflow:hidden}
+#d3[open]{display:flex;flex-direction:column}
+.d3t{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(8px,env(safe-area-inset-top)) 8px 0 12px}
+.d3t .bar{padding:0;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;min-height:44px;align-items:center;font-weight:700}
+.d3t .x{color:var(--ink);font-size:30px;flex:none}
+.d3c{position:relative;flex:1;min-height:0}
+#c3{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+#c3:active{cursor:grabbing}
+#d3w{position:absolute;inset:auto 0 50%;text-align:center;margin:0;color:var(--mute)}
+.d3m{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.d3m button{pointer-events:auto;font:600 14px Inter,sans-serif;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:rgba(8,27,41,.88);color:var(--ink);cursor:pointer}
+.d3m button[aria-pressed=true]{color:var(--brand);border-color:var(--brand)}
+.d3p{background:var(--card);border-top:1px solid var(--line);padding:10px 14px max(12px,env(safe-area-inset-bottom))}
+.d3h{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.d3h b{font:800 18px Manrope,sans-serif;white-space:nowrap}
+.d3h span{font-size:13px;color:var(--mute);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d3p .bar{padding:8px 0 0;justify-content:flex-start!important}
+.d3l{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.d3p .d3l .looks{flex-wrap:nowrap;overflow-x:auto;padding:6px 5px 5px}
+.d3l .looks button{flex:none;min-height:42px;font-size:0;border-radius:50%;border:2px solid #0e2a3d;width:42px;padding:0}
+.d3p .chk{min-height:44px;font-size:15px;cursor:pointer;color:var(--ink);margin:0}
+#d3 [hidden]{display:none!important}
+@media(min-width:900px){#d3p{max-width:none}.d3p{display:grid;grid-template-columns:auto auto 1fr auto;gap:0 24px;align-items:center}.d3h{display:block}.d3h span{display:block;text-align:left}.d3p .bar{padding:0}}
+@media(max-height:480px){.d3p{padding-block:4px}.d3h{display:none}}
 #toast{min-height:1.4em;font-size:14px;color:var(--brandHi);margin:0;font-weight:600}
 .sec{padding-top:clamp(24px,3.5vw,40px)}
 .sec .card{padding:clamp(18px,2.6vw,32px)}
@@ -255,6 +281,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
       <p class="ttl" id="ttl"></p>
       <div class="fig"><canvas id="pic" role="img" aria-label="План комнаты с раскладкой материала"></canvas>
         <button type="button" id="hMove" aria-label="Двигать раскладку: тяните или нажимайте стрелки" title="Двигать раскладку"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v22M3 14h22M10.500 6.500L14 3l3.500 3.500M10.500 21.500L14 25l3.500-3.500M6.500 10.500L3 14l3.500 3.500M21.500 10.500L25 14l-3.500 3.500"/></svg></button></div>
+      <div class="bar" id="bar3d"><button type="button" id="t3d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M4 7.500l8 4.500 8-4.500M12 12v9"/></svg>Посмотреть комнату в 3D</button></div>
       <div class="bar" id="wallSel" role="group" aria-label="Какую стену показать"><button type="button" data-w="0" aria-pressed="true">Стена 1</button><button type="button" data-w="1" aria-pressed="false">2</button><button type="button" data-w="2" aria-pressed="false">3</button><button type="button" data-w="3" aria-pressed="false">4</button></div>
       <div class="bar" id="ownBar" hidden><button type="button" id="tOwn"></button></div>
       <div class="bar">
@@ -346,6 +373,15 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-betw
     </div>
   </div>
 </div></section>
+<dialog id="d3" aria-label="Комната в 3D">
+  <div class="d3t"><div class="bar" id="d3r" role="group" aria-label="Комната"></div><button type="button" class="x" id="d3x" aria-label="Закрыть 3D">×</button></div>
+  <div class="d3c"><canvas id="c3" tabindex="0" role="img" aria-label="Комната в 3D. Стрелки крутят, плюс и минус приближают"></canvas><p id="d3w">Загружаю 3D…</p>
+    <div class="d3m"><button type="button" id="v3top" aria-pressed="true">Сверху</button><button type="button" id="v3in" aria-pressed="false">Изнутри</button><button type="button" id="v3s">Сохранить картинку</button></div></div>
+  <div class="d3p"><div class="d3h"><b id="d3n"></b><span id="d3g"></span></div>
+    <div class="bar" id="d3k" role="group" aria-label="Материал"></div>
+    <div class="d3l"><div class="bar looks" id="d3v" role="group" aria-label="Цвет и рисунок"></div><label class="colr" id="d3cl"><input type="color" id="d3c"><span>Свой цвет</span></label></div>
+    <label class="chk" id="d3o"><input type="checkbox" id="d3own"><span>Свой вид только для этой стены</span></label></div>
+</dialog>
 <dialog id="crop" aria-labelledby="cropT"><h3 id="cropT"></h3><p>Потяните за углы рамки.</p>
   <canvas id="cropC"></canvas>
   <div class="btns"><button type="button" class="btn" id="cropOk">Готово</button><button type="button" class="btn alt" id="cropRot">Повернуть</button><button type="button" class="btn alt" id="cropNo">Отмена</button></div></dialog>
@@ -413,7 +449,7 @@ const tileWallsOf=(r,v)=>{const j=v.j/10,H=Math.min(r.H*100,v.hh>0?v.hh:1e9),d=v
  return[[2,'Стена 3, напротив входа',r.L*100],[1,'Стена 2',r.W*100-d],[3,'Стена 4',r.W*100-d],[0,'Стена 1, со входом',r.L*100-2*d]].map(([i,name,len])=>{
   const o=ov(r,'tile',i),q=o?!!o.q:!!TURN.tile,A=o?o.a:v.a,B=o?o.b:v.b,tw=q?B:A,th=q?A:B;if(!(Math.min(tw,th)>=2))throw 0;
   const rows=rowsOf(H,th,j),cols=axis(len,tw,j),ops=[];
-  for(let k=0;k<r.dn;k++)if(k%4===i)ops.push([Math.min(30,Math.max(0,len-r.dw*100)),0,r.dw*100,r.dh*100]);
+  for(let k=0;k<r.dn;k++)if(k%4===i)ops.push([k===0?clamp(doorX(r,0)*100,0,Math.max(0,len-r.dw*100)):Math.min(30,Math.max(0,len-r.dw*100)),0,r.dw*100,r.dh*100]);
   for(let k=0;k<r.wn;k++)if((k+1)%4===i)ops.push([Math.max(0,(len-r.ww*100)/2),90,r.ww*100,r.wh*100]);
   let n=0,y=0;rows.s.forEach(h=>{let x=0;cols.s.forEach(w=>{if(!ops.some(o=>x>=o[0]-.1&&x+w<=o[0]+o[2]+.1&&y>=o[1]-.1&&y+h<=o[1]+o[3]+.1))n++;x+=w+j});y+=h+j});
   return{name,i,o,len,H,cols,rows,ops,n,tw,th,j}})};
@@ -644,9 +680,9 @@ function renderParams(){
  $('params').querySelectorAll('[data-f]').forEach(e=>e.addEventListener('input',()=>{const fl=e.dataset.f;pset(fl,e.tagName==='SELECT'?e.value:(parseFloat(e.value)||0));if(cur==='tile'&&(fl==='surf'||fl==='lay')){const id=e.id;if(fl==='surf'){const n=mainT().n,z=n&&sizeOf(n);if(z){V.tile.a=z.a;V.tile.b=z.b;sv('rk-vals',V)}renderLooks()}renderParams();$(id).focus()}calc()}));
 }
 
+function runCur(g){const v={};for(const fl of C[cur].fields){const x=V[cur][fl.id];v[fl.id]=fl.o?x:+x}let r;try{r=C[cur].run(g,v)}catch(e){r=null}return{v,r}}
 function calc(){
- const g=geo(),v={};for(const fl of C[cur].fields){const x=V[cur][fl.id];v[fl.id]=fl.o?x:+x}
- let r;try{r=C[cur].run(g,v)}catch(e){r=null}
+ const g=geo(),{v,r}=runCur(g);
  const bad=!r||!isFinite(parseFloat(String(r.big).replace(',','.').replace(/\s/g,'')))||g.A<=0;
  if(bad){$('big').textContent='—';$('items').innerHTML='';$('mainlbl').textContent='Введите размеры комнаты больше нуля';$('how').textContent='';$('wallPlan').hidden=$('tips').hidden=true;last=null;draw();return}
  last=r;{const o=own();if(o&&cur==='tile'){r.pic.L=o.a/100;r.pic.W=o.b/100}}
@@ -660,7 +696,8 @@ function calc(){
 }
 
 /* ===== План: раскладка в реальном масштабе, перетаскивание, подрезка ===== */
-const cvs=$('pic'),cx=cvs.getContext('2d'),fig=cvs.parentNode,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cx=$('pic').getContext('2d');
+const cvs=$('pic'),fig=cvs.parentNode,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const WALL=.1,NAVY='#071a28',GOLD='#ffc04d',MINT='#4fe3bd',RED='#ff6b5e';
 const mod=(a,n)=>((a%n)+n)%n,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* цвета и фактуры: код, название, вид, основа, рисунок */
@@ -888,7 +925,7 @@ function draw(){
   const u=surf(R),b=fit(u.L,u.W,26,32),k=b.k,w=u.L*k,h=u.W*k,x=b.x,y=b.y,i=wallI;draw.k=k;
   walls(x,y,w,h,6);paintSurf(u,x,y,k);marks(u,x,y,k,true);
   const op=(X,Y,a,c,win)=>{cx.fillStyle='#f4f1ea';cx.fillRect(X-4,Y-4,a+8,c+(win?8:4));const g=cx.createLinearGradient(X,Y,X+a,Y+c);g.addColorStop(0,win?'#8fc1dd':'#c9a77c');g.addColorStop(1,win?'#4d86a8':'#a98357');cx.fillStyle=g;cx.fillRect(X,Y,a,c);if(win){cx.fillStyle='#f4f1ea';cx.fillRect(X+a/2-2,Y,4,c)}};
-  for(let d=0;d<R.dn;d++)if(d%4===i&&d<4)op(x+Math.min(.3,Math.max(0,u.L-R.dw))*k,y+h-Math.min(R.dh,u.W)*k,Math.min(R.dw,u.L)*k,Math.min(R.dh,u.W)*k);
+  for(let d=0;d<R.dn;d++)if(d%4===i&&d<4)op(x+(d===0?doorX(R,0):Math.min(.3,Math.max(0,u.L-R.dw)))*k,y+h-Math.min(R.dh,u.W)*k,Math.min(R.dw,u.L)*k,Math.min(R.dh,u.W)*k);
   for(let d=0;d<R.wn;d++)if((d+1)%4===i&&d<4)op(x+Math.max(0,(u.L-R.ww)/2)*k,y+Math.max(0,u.W-.9-R.wh)*k,Math.min(R.ww,u.L)*k,Math.min(R.wh,u.W)*k,1);
   prs(R).forEach(q=>{if(q.t==='col'||q.wall!==i)return;const o=i===3?q.len-q.off-q.w:q.off,X=x+o*k,Y=y+h-q.h*k;cx.fillStyle=q.t==='nic'?'rgba(7,26,40,.3)':'rgba(255,255,255,.28)';cx.fillRect(X,Y,q.w*k,q.h*k);cx.strokeStyle=NAVY;cx.lineWidth=2;cx.strokeRect(X,Y,q.w*k,q.h*k);pill(`${PT[q.t].toLowerCase()} ${f(q.d*100)} см`,X+q.w*k/2,Y+18,GOLD)});
   if(cam.z===1)pill(`Стена ${i+1}: ${f(u.L,2)} × ${f(u.W,2)} м`,x+w/2,y-16);
@@ -913,7 +950,7 @@ function info(){
  $('tBest').hidden=$('tCut').hidden=!(str||sl);$('tDoor').hidden=!((str&&P.kind==='grid'||sym&&!(sp&&sp.i))&&!all&&p.mode==='floor'&&R.dn>0);$('tDoor').textContent=str?'Шов по центру двери':sp?'Ось по центру двери':'Угол плитки по двери';
  $('tAxis').hidden=!sym||all;$('tAxis').textContent=sp?'Ось по центру':'Узор по центру';$('tZero').hidden=!p.kind&&!p.pat||p.pat==='paint'||all&&p.mode==='wall';
  $('tTurn').hidden=!p.kind||all&&p.mode==='wall';$('tUni').hidden=!(p.kind&&ROOMS.length>1&&p.mode==='floor');$('tUni').setAttribute('aria-pressed',uni());$('tCut').setAttribute('aria-pressed',showCuts);
- $('wallSel').hidden=all||p.mode!=='wall';$('ownBar').hidden=$('wallSel').hidden||!wallable();$('tOwn').textContent=own()?`Стена ${wallI+1}: вернуть общий вид`:`Другой вид для стены ${wallI+1}`;$('wallSel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('own',!all&&wallable()&&!!ov(R,cur,i)));$('tPack').hidden=!(all&&ROOMS.some(r=>r.mv));
+ $('wallSel').hidden=all||p.mode!=='wall';$('bar3d').hidden=false;$('ownBar').hidden=$('wallSel').hidden||!wallable();$('tOwn').textContent=own()?`Стена ${wallI+1}: вернуть общий вид`:`Другой вид для стены ${wallI+1}`;$('wallSel').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('own',!all&&wallable()&&!!ov(R,cur,i)));$('tPack').hidden=!(all&&ROOMS.some(r=>r.mv));
  const m=[];
  if(str){
   const rs=all?ROOMS:[R];let bad=null;rs.forEach(r=>{const u=surf(r),c=cutsOf(u,P);[...c.a.map(v=>[v,P.L,1]),...c.b.map(v=>[v,P.W,0])].forEach(([v,q,e])=>{const g=grade(v,q,e);if(g&&(!bad||v/q<bad[0]/bad[1]))bad=[v,q,g,r.name]})});
@@ -952,9 +989,11 @@ $('tPack').onclick=()=>{ROOMS.forEach(r=>delete r.mv);saveO();draw()};
 $('wallSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wallI=+b.dataset.w;$('wallSel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));refresh()});
 const dropWv=r=>Object.values(r.wv||{}).forEach(m=>Object.values(m).forEach(o=>{if(o&&o.ph){delete PH[o.ph];phSave(o.ph)}}));
 $('tOwn').onclick=()=>{if(!last||!wallable()||ri==='all')return;const o=own();
- if(o){if(o.ph){delete PH[o.ph];phSave(o.ph)}delete R.wv[cur][wallI];toast(`Стена ${wallI+1} снова как все`)}
- else{const now=look(cur)[0],l=LOOKS[cur],nx=l[(l.findIndex(x=>x[0]===now)+1+l.length)%l.length][0];R.wv=R.wv||{};(R.wv[cur]=R.wv[cur]||{})[wallI]=Object.assign({look:nx},cur==='tile'?{a:V.tile.a,b:V.tile.b,box:V.tile.box,q:!!TURN.tile}:cur==='paint'?{can:V.paint.can}:{});toast(`Стена ${wallI+1}: выберите свой цвет, фото или товар`)}
+ if(o){dropOwn();toast(`Стена ${wallI+1} снова как все`)}
+ else{makeOwn();toast(`Стена ${wallI+1}: выберите свой цвет, фото или товар`)}
  saveRooms();refresh()};
+const dropOwn=()=>{const o=own();if(!o)return;if(o.ph){delete PH[o.ph];phSave(o.ph)}delete R.wv[cur][wallI]};
+const makeOwn=()=>{const now=look(cur)[0],l=LOOKS[cur],nx=l[(l.findIndex(x=>x[0]===now)+1+l.length)%l.length][0];R.wv=R.wv||{};(R.wv[cur]=R.wv[cur]||{})[wallI]=Object.assign({look:nx},cur==='tile'?{a:V.tile.a,b:V.tile.b,box:V.tile.box,q:!!TURN.tile}:cur==='paint'?{can:V.paint.can}:{})};
 function renderLooks(){const l=looks(cur);$('looks').hidden=l.length<2;$('looks').innerHTML=l.map(x=>`<button type="button" data-l="${x[0]}" aria-pressed="${look(cur)===x}" aria-label="${x[1]}" title="${x[1]}" style="background:${x[2]==='im'?`url(${x[6]}) center/cover`:`linear-gradient(135deg,${x[3]} 55%,${x[4]})`}"></button>`).join('')}
 $('looks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===look(cur)[0])return;oldLook=look(cur);setLook(b.dataset.l);renderLooks();tween(700,t=>wipe=t).then(()=>{wipe=1;draw()})});
 
@@ -1033,6 +1072,58 @@ $('cropNo').onclick=()=>$('crop').close();
 $('cropOk').onclick=async()=>{const o=CR.im,[a,b,e,g]=CR.b,w=(e-a)*o.width,h=(g-b)*o.height,m=Math.min(1,560/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(2,Math.round(w*m));c.height=Math.max(2,Math.round(h*m));const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.imageSmoothingQuality='high';t.drawImage(o,a*o.width,b*o.height,w,h,0,0,c.width,c.height);
  const u=c.toDataURL('image/jpeg',.86),o1=own();if(o1&&!o1.ph)o1.ph='w'+Date.now().toString(36);const sf=phk();$('crop').close();if(!await loadPh(sf,u)){toast('Не удалось обработать фото');return}setLook('ph');const ok=phSave(sf,u);renderShop();renderLooks();draw();fig.parentNode.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});toast(ok?'Фото на плане':'Фото на плане, но сохранить его в телефоне не удалось')};
 ['floor','wall','lam','wp'].concat(ROOMS.flatMap(r=>Object.values(r.wv||{}).flatMap(m=>Object.values(m).map(o=>o&&o.ph).filter(Boolean)))).forEach(sf=>{let u=null;try{u=localStorage.getItem('rk-ph-'+sf)}catch(e){}if(u)loadPh(sf,u).then(()=>{renderShop();renderLooks();draw()})});
+
+/* ===== 3D: комната из тех же размеров, цветов и раскладки ===== */
+const S3=Object.assign({fl:'tile',wl:'paint'},ld('rk-3d')||{});let V3=null,r3=0,sel3=2;
+/* выполнить fn так, будто открыт другой материал, комната и стена */
+function as(k,wall,fn){const keep=[cur,V.tile.surf,V.tile.a,V.tile.b,ri,R,wallI,last,cx];
+ cur=k;ri=r3;R=ROOMS[r3];if(wall!==null)wallI=wall;
+ if(k==='tile'){const sf=wall===null?'floor':'wall';if(sf!==V.tile.surf){const z=(TL[sf]||{}).n&&sizeOf(TL[sf].n);if(z){V.tile.a=z.a;V.tile.b=z.b}V.tile.surf=sf}}
+ try{return fn()}finally{[cur,V.tile.surf,V.tile.a,V.tile.b,ri,R,wallI,last,cx]=keep}}
+const ctx3=fn=>sel3==='floor'?as(S3.fl,null,fn):as(S3.wl,sel3,fn);
+const ROUGH={tile:.32,lam:.55,paint:.92,wp:.9};
+function surf3(k,wall){
+ const c=document.createElement('canvas'),n=wall===null?nd(ROOMS[r3]):0,t=c.getContext('2d');
+ const one=k2=>as(k2,wall,()=>{const{r}=runCur(geo());last=r||{pic:{mode:wall===null?'floor':'wall',pat:'paint'}};const o=own();if(o&&cur==='tile')last.pic=Object.assign({},last.pic,{L:o.a/100,W:o.b/100});
+  const u=surf(R),q={L:u.L+2*n,W:u.W+2*n,ox:u.ox+n,oy:u.oy+n},K=Math.min(1500/Math.max(q.L,q.W),340);if(!c.width||c.width===300){c.width=Math.max(2,Math.round(q.L*K));c.height=Math.max(2,Math.round(q.W*K))}cx=t;t.setTransform(1,0,0,1,0,0);t.globalAlpha=1;cover(q,0,0,K,look(cur));return[K,u]});
+ const[K,u]=one(k);
+ /* плитка не до потолка: выше краска */
+ const hh=V.tile.hh/100;if(k==='tile'&&wall!==null&&V.tile.lay==='str'&&hh>0&&hh<u.W-.01){const c2=surf3('paint',wall).canvas,y=Math.round((u.W-hh)*K);t.drawImage(c2,0,0,c2.width,y,0,0,c.width,y);t.fillStyle='rgba(30,30,30,.45)';t.fillRect(0,y-1,c.width,2)}
+ /* мягкая тень в углах */
+ const sh=(x0,y0,x1,y1,a,x,y,w,h)=>{const g=t.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,`rgba(25,18,10,${a})`);g.addColorStop(1,'rgba(25,18,10,0)');t.fillStyle=g;t.fillRect(x,y,w,h)};
+ const N=n*K,W=c.width-2*N,H=c.height-2*N,d=.45*K;sh(N,0,N+d,0,.2,N,N,d,H);sh(N+W,0,N+W-d,0,.2,N+W-d,N,d,H);sh(0,N+H,0,N+H-d,.24,N,N+H-d,W,d);if(wall===null)sh(0,N,0,N+d,.2,N,N,W,d);
+ return{canvas:c,n,rough:ROUGH[k]}}
+function build3(){if(!V3)return;place();const r=ROOMS[r3],doors=[],wins=[];
+ for(let k=0;k<Math.min(r.dn,8);k++){const w=k%4,L=wallLen(r,w),W=Math.min(r.dw,L),v=k===0?clamp(doorX(r,0),0,L-W):Math.min(.3,L-W);if(k<4&&W>.2)doors.push({wall:w,off:w===3?L-v-W:v,w:W,h:r.dh})}
+ for(let k=0;k<Math.min(r.wn,4);k++){const w=(k+1)%4,L=wallLen(r,w),W=Math.min(r.ww,L);if(W>.2&&r.wh>.1)wins.push({wall:w,off:(L-W)/2,w:W,h:r.wh,sill:.9})}
+ if(!(r.L>.2&&r.W>.2&&r.H>.5))return;
+ V3.set({L:r.L,W:r.W,H:r.H,floor:surf3(S3.fl,null),walls:[0,1,2,3].map(i=>surf3(S3.wl,i)),plinth:S3.fl==='lam',doors,wins,prs:prs(r)})}
+function panel3(){
+ const fl=sel3==='floor',K=fl?[['tile','Плитка'],['lam','Ламинат']]:[['tile','Плитка'],['paint','Краска'],['wp','Обои']],k=fl?S3.fl:S3.wl;
+ $('d3r').innerHTML=ROOMS.length>1?ROOMS.map((r,i)=>`<button type="button" data-r="${i}" aria-pressed="${i===r3}">${esc(r.name||'Комната '+(i+1))}</button>`).join(''):esc(ROOMS[0].name||'Комната');
+ $('d3n').textContent=fl?'Пол':`Стена ${sel3+1}`;$('d3g').textContent='Нажмите на стену или пол, чтобы выбрать';
+ $('d3k').innerHTML=K.map(x=>`<button type="button" data-k="${x[0]}" aria-pressed="${x[0]===k}">${x[1]}</button>`).join('');
+ ctx3(()=>{const a=look(cur),o=own(),nmv=label(curT());$('d3v').innerHTML=looks(cur).map(x=>`<button type="button" data-l="${x[0]}" aria-pressed="${x===a||x[0]===a[0]}" aria-label="${x[1]}" title="${x[1]}" style="background:${x[2]==='im'?`url(${x[6]}) center/cover`:`linear-gradient(135deg,${x[3]} 55%,${x[4]})`}"></button>`).join('');
+  $('d3cl').hidden=cur!=='paint';if(cur==='paint')$('d3c').value=a[3];$('d3o').hidden=fl;$('d3own').checked=!!o;if(nmv)$('d3g').textContent=nmv.slice(2)})}
+const redo3=()=>{saveRooms();sv('rk-look',LK);sv('rk-3d',S3);panel3();build3()};
+$('t3d').onclick=async()=>{touring=0;
+ r3=ri==='all'?0:ri;if(cur==='lam')S3.fl='lam';else if(cur==='tile')S3[V.tile.surf==='wall'?'wl':'fl']='tile';else if(cur==='paint'||cur==='wp')S3.wl=cur;
+ sel3=wallable()?(ri==='all'?2:wallI):cur==='tile'||cur==='lam'?'floor':2;sv('rk-3d',S3);
+ $('d3').showModal();document.documentElement.style.overflow='hidden';panel3();$('d3w').hidden=!!V3;
+ try{if(!V3){const m=await import('./3d.js?v=1');V3=m.create($('c3'),s=>{sel3=s;V3.select(s);panel3()})}$('d3w').hidden=true;build3();V3.select(sel3);mode3('top')}
+ catch(e){$('d3w').hidden=false;$('d3w').textContent='Не получилось открыть 3D: проверьте интернет или откройте страницу в другом браузере'}};
+const mode3=m=>{if(V3)V3.mode(m);$('v3top').setAttribute('aria-pressed',m==='top');$('v3in').setAttribute('aria-pressed',m==='in')};
+$('v3top').onclick=()=>mode3('top');$('v3in').onclick=()=>mode3('in');
+$('d3x').onclick=()=>$('d3').close();
+$('d3').addEventListener('close',()=>{document.documentElement.style.overflow='';refresh()});
+$('d3r').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;r3=+b.dataset.r;panel3();build3()});
+$('d3k').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S3[sel3==='floor'?'fl':'wl']=b.dataset.k;redo3()});
+$('d3v').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ctx3(()=>setLook(b.dataset.l));redo3()});
+$('d3c').addEventListener('change',()=>{const c=$('d3c').value;ctx3(()=>{const o=own();if(o)o.c=c;else LK['paint-c']=c;setLook('c')});redo3()});
+$('d3own').addEventListener('change',()=>{ctx3(()=>own()?dropOwn():makeOwn());redo3()});
+$('v3s').onclick=async()=>{if(!V3)return;const b=await V3.shot(),n='masterdirect-3d.jpg',fl=new File([b],n,{type:'image/jpeg'});
+ try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl]});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
 
 const WORK={tile:'Укладка плитки',lam:'Укладка покрытия',paint:'Покраска',wp:'Поклейка обоев',pl:'Штукатурка',scr:'Устройство стяжки'};
 function workRow(){const g=geo(),v=V[cur],S=cur==='tile'?(v.surf==='wall'?(last&&last.S!=null?last.S:g.Aw):g.A):cur==='lam'||cur==='scr'?g.A:cur==='wp'?g.Aw:g.Aw+(+v.ceil?g.C:0);return[WORK[cur]+(cur==='tile'?(v.surf==='wall'?', стены':', пол'):''),Math.round(S*100)/100,'м²']}
